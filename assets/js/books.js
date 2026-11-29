@@ -52,7 +52,7 @@ window.LIVROS = {
     titulo: "A Paróquia Nossa Senhora da Piedade através dos séculos",
     autor: "Pe. Leonardo Tassinari Resende & Pe. José Luiz Montezano",
     preco: "40,00",
-    imagem: "assets/img/livro-paroquia-nossa-senhora-da-piedade.jpg",
+    imagem: "assets/img/livro-paroquia-nossa-senhora-da-piedade.jpg?v=2",
     resumo: [
       "<strong>Há histórias que não pertencem apenas ao passado: permanecem vivas nas pedras, nos altares, nas imagens e, sobretudo, na fé de um povo. A história da Paróquia Nossa Senhora da Piedade de Magé é uma delas.</strong>",
       "Com mais de três séculos de existência, sua trajetória se confunde com a própria formação histórica, religiosa, social e cultural de Magé e do Recôncavo da Guanabara. Desde os primeiros povoadores de Magepe, passando pela antiga freguesia colonial e pelos caminhos que ligavam o Rio de Janeiro às Minas Gerais, a devoção a Nossa Senhora da Piedade permanece como expressão de identidade e pertencimento.",
