@@ -45,6 +45,24 @@ window.LIVROS = {
       "Mais do que um resgate histórico, este livreto é um convite a conhecer as raízes da nossa fé, preservar a memória religiosa e redescobrir a riqueza do legado evangelizador de São José de Anchieta em terras mageenses."
     ]
   },
+  "paroquia-piedade": {
+    categoria: "historia",
+    selo: "",
+    kicker: "História e devoção",
+    titulo: "A Paróquia Nossa Senhora da Piedade através dos séculos",
+    autor: "Pe. Leonardo Tassinari Resende & Pe. José Luiz Montezano",
+    preco: "40,00",
+    imagem: "assets/img/livro-paroquia-nossa-senhora-da-piedade.jpg",
+    resumo: [
+      "<strong>Há histórias que não pertencem apenas ao passado: permanecem vivas nas pedras, nos altares, nas imagens e, sobretudo, na fé de um povo. A história da Paróquia Nossa Senhora da Piedade de Magé é uma delas.</strong>",
+      "Com mais de três séculos de existência, sua trajetória se confunde com a própria formação histórica, religiosa, social e cultural de Magé e do Recôncavo da Guanabara. Desde os primeiros povoadores de Magepe, passando pela antiga freguesia colonial e pelos caminhos que ligavam o Rio de Janeiro às Minas Gerais, a devoção a Nossa Senhora da Piedade permanece como expressão de identidade e pertencimento.",
+      "Fruto de cuidadosa investigação histórica e documental, esta obra reúne manuscritos coloniais, registros eclesiásticos, crônicas e documentos de arquivos brasileiros e portugueses, recuperando personagens, acontecimentos e episódios fundamentais para compreender a importância da antiga freguesia. A história das irmandades, do Padroado, das comunidades e da devoção mariana compõe esse amplo panorama.",
+      "O livro também percorre a riqueza artística e arquitetônica da Igreja Matriz, revelando sua herança barroca e rococó, a singularidade de seus altares e a beleza de seus elementos ornamentais. Dedica especial atenção ao processo contemporâneo de restauração, que permitiu redescobrir e preservar importantes testemunhos de seu patrimônio histórico e artístico.",
+      "Mas esta não é apenas a história de uma igreja. É também a história de seus sacerdotes, de suas comunidades e de gerações de fiéis que fizeram do templo um lugar de fé, celebração e esperança.",
+      "Entre documentos e memórias, arte e devoção, passado e presente, estas páginas revelam que preservar um templo é também preservar a identidade de um povo e transmitir às gerações futuras o patrimônio espiritual, histórico e cultural que nos foi confiado.",
+      "<em>Uma história que começou há séculos, permanece viva no presente e continua a escrever seus próximos capítulos.</em>"
+    ]
+  },
   "drogas-sera": {
     categoria: "testemunhos",
     selo: "Nova capa",
