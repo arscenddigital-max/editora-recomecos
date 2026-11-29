@@ -374,7 +374,6 @@ body.is-ready .stack__book--4 { transform: translate(-50%, -50%) translate(84%, 
 
 /* ---------- Público ---------- */
 .audience { background: var(--navy); color: var(--paper); padding: clamp(90px, 11vw, 140px) 0; position: relative; overflow: hidden; }
-.audience::after { content: "⚜"; position: absolute; right: -40px; bottom: -120px; font-size: 420px; color: rgba(233, 203, 139, .05); line-height: 1; pointer-events: none; }
 .audience__grid { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(40px, 8vw, 120px); align-items: center; position: relative; z-index: 1; }
 .audience__list li { display: flex; gap: 20px; align-items: center; padding: 24px 0; border-bottom: 1px solid var(--line-light); font-size: clamp(17px, 1.5vw, 20px); color: rgba(255, 253, 248, .88); }
 .audience__list li:first-child { border-top: 1px solid var(--line-light); }
@@ -595,7 +594,6 @@ body.is-ready .stack__book--4 { transform: translate(-50%, -50%) translate(84%, 
   background: radial-gradient(60% 120% at 100% 0%, rgba(233, 203, 139, .35), transparent 60%), linear-gradient(135deg, var(--navy), var(--navy-900));
   box-shadow: 0 50px 100px -50px rgba(11, 31, 69, .8);
 }
-.invite__card::after { content: "⚜"; position: absolute; right: 30px; bottom: -70px; font-size: 260px; line-height: 1; color: rgba(233, 203, 139, .07); pointer-events: none; }
 .invite__text { max-width: 640px; position: relative; z-index: 1; }
 .invite__text h3 { font-family: var(--f-display); font-size: clamp(30px, 3.2vw, 44px); line-height: 1.1; color: var(--paper); margin-bottom: 16px; }
 .invite__text h3 em { color: var(--gold-300); }
@@ -874,3 +872,6 @@ body.is-ready .stack__book--4 { transform: translate(-50%, -50%) translate(84%, 
   html { scroll-behavior: auto; }
   .reveal, .reveal-clip > * { opacity: 1; transform: none; clip-path: none; }
 }
+
+/* Catálogo como primeira seção: espaço para a barra fixa do topo */
+main > section:first-child { padding-top: calc(var(--header-h) + clamp(48px, 7vw, 96px)); }

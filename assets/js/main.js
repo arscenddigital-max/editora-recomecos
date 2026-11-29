@@ -120,6 +120,14 @@
   body.classList.add("is-ready");
   $(".hero [data-split-words]")?.classList.add("is-in");
   $$(".hero .reveal").forEach(el => el.classList.add("is-in"));
+  // A primeira seção (catálogo) também abre pronta: o que já está na tela aparece sem animação
+  $$("main > section:first-child .reveal").forEach(el => {
+    if (el.getBoundingClientRect().top < innerHeight) {
+      el.style.transition = "none";
+      el.classList.add("is-in");
+      requestAnimationFrame(() => requestAnimationFrame(() => (el.style.transition = "")));
+    }
+  });
 
   /* ---------- Revelações ao rolar ---------- */
   $$("[data-delay]").forEach(el => el.style.setProperty("--d", el.dataset.delay));
@@ -183,10 +191,11 @@
       const r = featureBg.parentElement.getBoundingClientRect();
       featureBg.style.transform = `translate3d(0, ${(r.top + r.height / 2 - innerHeight / 2) * -0.15}px, 0)`;
     }
-    // Hero se afasta suavemente
-    if (hero && !reduceMotion && y < innerHeight) {
-      $(".hero__grid").style.transform = `translate3d(0, ${y * 0.18}px, 0)`;
-      $(".hero__grid").style.opacity = 1 - y / (innerHeight * 1.1);
+    // Hero se afasta suavemente quando o topo dele passa do alto da tela
+    if (hero && !reduceMotion) {
+      const d = Math.min(innerHeight, Math.max(0, -hero.getBoundingClientRect().top));
+      $(".hero__grid").style.transform = `translate3d(0, ${d * 0.18}px, 0)`;
+      $(".hero__grid").style.opacity = 1 - d / (innerHeight * 1.1);
     }
     ticking = false;
   };

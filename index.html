@@ -30,16 +30,16 @@
   <!-- ============ CABEÇALHO ============ -->
   <header class="header" id="topo">
     <div class="container header__inner">
-      <a href="#inicio" class="brand" aria-label="Editora Recomeços — início">
+      <a href="#catalogo" class="brand" aria-label="Editora Recomeços — início">
         <img class="brand__logo" src="assets/img/logo-recomecos-clara.webp" alt="Editora Recomeços" width="447" height="150" />
       </a>
 
       <nav class="nav" aria-label="Navegação principal">
         <ul class="nav__list">
-          <li><a href="#editora" class="nav__link">A Editora</a></li>
-          <li><a href="#servicos" class="nav__link">Serviços</a></li>
           <li><a href="#catalogo" class="nav__link">Catálogo</a></li>
           <li><a href="#lancamentos" class="nav__link">Lançamentos</a></li>
+          <li><a href="#editora" class="nav__link">A Editora</a></li>
+          <li><a href="#servicos" class="nav__link">Serviços</a></li>
           <li><a href="#contato" class="nav__link">Contato</a></li>
         </ul>
       </nav>
@@ -57,16 +57,53 @@
 
   <div class="menu-mobile" id="menu-mobile" aria-hidden="true">
     <ul>
-      <li><a href="#editora">A Editora</a></li>
-      <li><a href="#servicos">Serviços</a></li>
       <li><a href="#catalogo">Catálogo</a></li>
       <li><a href="#lancamentos">Lançamentos</a></li>
+      <li><a href="#editora">A Editora</a></li>
+      <li><a href="#servicos">Serviços</a></li>
       <li><a href="#contato">Contato</a></li>
     </ul>
     <a class="btn btn--gold" href="https://wa.me/5521981814835" target="_blank" rel="noopener">WhatsApp (21) 98181-4835</a>
   </div>
 
   <main>
+    <!-- ============ CATÁLOGO ============ -->
+    <section class="section catalog" id="catalogo">
+      <div class="container">
+        <div class="section-head section-head--split">
+          <div>
+            <p class="eyebrow eyebrow--dark reveal">Catálogo</p>
+            <h2 class="h2 reveal" data-delay="1">Livros que <em>alcançam corações</em></h2>
+          </div>
+          <p class="section-head__aside reveal" data-delay="2">Clique em um livro para ler o resumo e fazer seu pedido diretamente pelo WhatsApp.</p>
+        </div>
+
+        <div class="filters reveal" role="tablist" aria-label="Filtrar livros por tema">
+          <button class="filter is-active" data-filter="todos" role="tab" aria-selected="true">Todos</button>
+          <button class="filter" data-filter="espiritualidade" role="tab" aria-selected="false">Espiritualidade e oração</button>
+          <button class="filter" data-filter="testemunhos" role="tab" aria-selected="false">Testemunhos</button>
+          <button class="filter" data-filter="quadrinhos" role="tab" aria-selected="false">Quadrinhos</button>
+          <button class="filter" data-filter="historia" role="tab" aria-selected="false">História e devoção</button>
+        </div>
+
+        <!-- Os livros são montados automaticamente a partir de assets/js/books.js -->
+        <div class="books" id="books-grid"></div>
+      </div>
+    </section>
+
+    <!-- ============ PRÓXIMOS LANÇAMENTOS ============ -->
+    <section class="launches" id="lancamentos">
+      <div class="launches__light" aria-hidden="true"></div>
+      <div class="container">
+        <div class="section-head section-head--center">
+          <p class="eyebrow reveal">Em breve</p>
+          <h2 class="h2 h2--light reveal" data-delay="1">Próximos <em>lançamentos</em></h2>
+          <p class="section-head__lead launches__lead reveal" data-delay="2">Novas obras sendo preparadas com carinho. Peça para ser avisado e seja um dos primeiros a ter o seu exemplar.</p>
+        </div>
+        <div class="launches__grid" id="launches-grid"></div>
+      </div>
+    </section>
+
     <!-- ============ INÍCIO ============ -->
     <section class="hero" id="inicio">
       <canvas class="hero__particles" aria-hidden="true"></canvas>
@@ -129,7 +166,7 @@
       <div class="container">
         <div class="section-head">
           <p class="eyebrow eyebrow--dark reveal">A Editora</p>
-          <span class="fleur reveal" aria-hidden="true">⚜</span>
+          <span class="fleur reveal" aria-hidden="true">⚜︎</span>
         </div>
 
         <p class="manifesto" data-scrub>
@@ -145,7 +182,7 @@
 
           <aside class="mission reveal-clip">
             <div class="mission__card">
-              <span class="mission__orn" aria-hidden="true">⚜</span>
+              <span class="mission__orn" aria-hidden="true">⚜︎</span>
               <p class="mission__label">Nossa missão</p>
               <p class="mission__text">Transformar histórias, experiências e conhecimentos em obras literárias que alcancem corações e contribuam para a construção de uma sociedade melhor.</p>
               <span class="mission__sign">Editora Recomeços</span>
@@ -400,8 +437,8 @@
         <div class="invite reveal-clip">
           <div class="invite__card">
             <div class="invite__text">
-              <h3>Você tem uma história para contar? Tem o sonho de <em>escrever um livro?</em></h3>
-              <p>Permita-nos fazer parte dessa realização. Porque nunca é tarde para escrever uma nova página da sua história.</p>
+              <h3>Sua história merece <em>chegar às páginas.</em></h3>
+              <p>Da primeira ideia ao livro impresso, acompanhamos cada etapa — orientação, revisão, diagramação, capa e publicação — com rigor editorial e respeito à sua mensagem.</p>
             </div>
             <a class="btn btn--gold magnetic" href="https://wa.me/5521981814835?text=Ol%C3%A1!%20Tenho%20uma%20hist%C3%B3ria%20para%20contar%20e%20gostaria%20de%20publicar%20meu%20livro%20com%20a%20Editora%20Recome%C3%A7os." target="_blank" rel="noopener"><span>Quero publicar meu livro</span></a>
           </div>
@@ -450,55 +487,18 @@
       </div>
     </section>
 
-    <!-- ============ CATÁLOGO ============ -->
-    <section class="section catalog" id="catalogo">
-      <div class="container">
-        <div class="section-head section-head--split">
-          <div>
-            <p class="eyebrow eyebrow--dark reveal">Catálogo</p>
-            <h2 class="h2 reveal" data-delay="1">Livros que <em>alcançam corações</em></h2>
-          </div>
-          <p class="section-head__aside reveal" data-delay="2">Clique em um livro para ler o resumo e fazer seu pedido diretamente pelo WhatsApp.</p>
-        </div>
-
-        <div class="filters reveal" role="tablist" aria-label="Filtrar livros por tema">
-          <button class="filter is-active" data-filter="todos" role="tab" aria-selected="true">Todos</button>
-          <button class="filter" data-filter="espiritualidade" role="tab" aria-selected="false">Espiritualidade e oração</button>
-          <button class="filter" data-filter="testemunhos" role="tab" aria-selected="false">Testemunhos</button>
-          <button class="filter" data-filter="quadrinhos" role="tab" aria-selected="false">Quadrinhos</button>
-          <button class="filter" data-filter="historia" role="tab" aria-selected="false">História e devoção</button>
-        </div>
-
-        <!-- Os livros são montados automaticamente a partir de assets/js/books.js -->
-        <div class="books" id="books-grid"></div>
-      </div>
-    </section>
-
-    <!-- ============ PRÓXIMOS LANÇAMENTOS ============ -->
-    <section class="launches" id="lancamentos">
-      <div class="launches__light" aria-hidden="true"></div>
-      <div class="container">
-        <div class="section-head section-head--center">
-          <p class="eyebrow reveal">Em breve</p>
-          <h2 class="h2 h2--light reveal" data-delay="1">Próximos <em>lançamentos</em></h2>
-          <p class="section-head__lead launches__lead reveal" data-delay="2">Novas obras sendo preparadas com carinho. Peça para ser avisado e seja um dos primeiros a ter o seu exemplar.</p>
-        </div>
-        <div class="launches__grid" id="launches-grid"></div>
-      </div>
-    </section>
-
     <!-- ============ PARA QUEM ============ -->
     <section class="audience">
       <div class="container audience__grid">
         <div>
-          <p class="eyebrow reveal">Para quem é a Recomeços</p>
-          <h2 class="h2 h2--light reveal" data-delay="1">Cada pessoa carrega uma história que <em>merece ser contada</em></h2>
+          <p class="eyebrow reveal">A quem atendemos</p>
+          <h2 class="h2 h2--light reveal" data-delay="1">Soluções editoriais para <em>autores e instituições</em></h2>
         </div>
         <ul class="audience__list">
-          <li class="reveal" data-delay="1"><span class="check"></span>Novos escritores que sonham com o primeiro livro</li>
-          <li class="reveal" data-delay="2"><span class="check"></span>Autores com uma obra pronta para publicar</li>
-          <li class="reveal" data-delay="3"><span class="check"></span>Paróquias, comunidades e movimentos que precisam de livretos e materiais formativos</li>
-          <li class="reveal" data-delay="4"><span class="check"></span>Escolas, famílias e projetos sociais em busca de conteúdos de fé, prevenção e esperança</li>
+          <li class="reveal" data-delay="1"><span class="check"></span>Autores estreantes que desejam publicar o primeiro livro com orientação profissional</li>
+          <li class="reveal" data-delay="2"><span class="check"></span>Escritores com obras concluídas, prontas para revisão, diagramação e publicação</li>
+          <li class="reveal" data-delay="3"><span class="check"></span>Paróquias, comunidades e movimentos que precisam de livretos e materiais de formação</li>
+          <li class="reveal" data-delay="4"><span class="check"></span>Escolas, famílias e projetos sociais que buscam conteúdos de fé, prevenção e esperança</li>
         </ul>
       </div>
     </section>
@@ -527,7 +527,7 @@
     <section class="cta" id="contato">
       <div class="cta__glow" aria-hidden="true"></div>
       <div class="container cta__inner">
-        <span class="fleur fleur--light reveal" aria-hidden="true">⚜</span>
+        <span class="fleur fleur--light reveal" aria-hidden="true">⚜︎</span>
         <h2 class="cta__title" data-split-words>Nunca é tarde para escrever uma <em>nova página.</em></h2>
         <p class="cta__lead reveal" data-delay="3">Publicação de livros, pedidos, livretos, palestras e parcerias — fale com a Editora Recomeços pelo WhatsApp.</p>
         <a class="whats-big reveal magnetic" data-delay="5" href="https://wa.me/5521981814835?text=Ol%C3%A1!%20Vim%20pelo%20site%20da%20Editora%20Recome%C3%A7os." target="_blank" rel="noopener">
