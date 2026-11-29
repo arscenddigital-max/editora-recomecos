@@ -684,7 +684,7 @@ body.is-ready .stack__book--4 { transform: translate(-50%, -50%) translate(84%, 
 /* sem 3D no leque: assim o livro escolhido sempre fica na frente */
 .hero__books:has(.hero__fan) { perspective: none; }
 .fan__book {
-  --o: calc(var(--i) - 3.5);
+  --o: calc(var(--i) - 3);
   position: absolute; left: 50%; top: 50%; width: var(--w); padding: 0; cursor: pointer;
   transform-origin: 50% 160%;
   transform: translate(-50%, -50%) translateX(calc(var(--o) * var(--step))) translateY(calc(var(--o) * var(--o) * 5px)) rotate(calc(var(--o) * 6deg));
