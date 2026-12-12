@@ -20,7 +20,7 @@ window.LIVROS = {
     kicker: "Testemunho",
     titulo: "O Chão Não É Moradia para os Filhos de Deus",
     autor: "Irmão Ricardo Lavra Lima",
-    preco: "49,90",
+    preco: "39,90",
     imagem: "assets/img/livro-o-chao-nao-e-moradia.webp",
     resumo: [
       "<strong>Quantas lágrimas uma mãe derrama enquanto espera seu filho voltar? Quantas famílias sofrem em silêncio? Quantas vidas são consideradas perdidas antes mesmo de receberem uma oportunidade de recomeçar?</strong>",
