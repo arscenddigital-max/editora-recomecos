@@ -1,13 +1,13 @@
 // Pagamentos com o Mercado Pago (Checkout Transparente / Payment Brick).
 "use strict";
 const crypto = require("crypto");
-const { env } = require("./util");
+const { env, ErroInterno } = require("./util");
 
 const API = "https://api.mercadopago.com";
 
 function token() {
   const t = env("MP_ACCESS_TOKEN");
-  if (!t) throw new Error("Mercado Pago não configurado (MP_ACCESS_TOKEN).");
+  if (!t) throw new ErroInterno("PAGAMENTO-CONFIG", "MP_ACCESS_TOKEN vazia");
   return t;
 }
 

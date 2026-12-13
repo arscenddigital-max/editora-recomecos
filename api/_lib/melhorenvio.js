@@ -1,6 +1,6 @@
 // Cálculo de frete com o Melhor Envio.
 "use strict";
-const { env, ErroCliente, soDigitos } = require("./util");
+const { env, ErroCliente, ErroInterno, soDigitos } = require("./util");
 
 function apiBase() {
   return env("MELHOR_ENVIO_AMBIENTE").toLowerCase() === "producao"
@@ -12,7 +12,8 @@ function apiBase() {
 async function cotar(cepDestino, itens) {
   const token = env("MELHOR_ENVIO_TOKEN");
   const origem = soDigitos(env("MELHOR_ENVIO_CEP_ORIGEM"));
-  if (!token || origem.length !== 8) throw new Error("Melhor Envio não configurado (MELHOR_ENVIO_TOKEN / MELHOR_ENVIO_CEP_ORIGEM).");
+  if (!token) throw new ErroInterno("FRETE-SEM-TOKEN", "variável MELHOR_ENVIO_TOKEN vazia");
+  if (origem.length !== 8) throw new ErroInterno("FRETE-CEP-ORIGEM", `MELHOR_ENVIO_CEP_ORIGEM com ${origem.length} números (precisa de 8)`);
   const destino = soDigitos(cepDestino);
   if (destino.length !== 8) throw new ErroCliente("Informe um CEP válido, com 8 números.");
 
@@ -31,7 +32,9 @@ async function cotar(cepDestino, itens) {
     options: { receipt: false, own_hand: false }
   };
 
-  const r = await fetch(`${apiBase()}/api/v2/me/shipment/calculate`, {
+  let r;
+  try {
+    r = await fetch(`${apiBase()}/api/v2/me/shipment/calculate`, {
     method: "POST",
     headers: {
       Accept: "application/json",
@@ -40,10 +43,15 @@ async function cotar(cepDestino, itens) {
       "User-Agent": `Editora Recomecos (${env("MELHOR_ENVIO_EMAIL") || "contato@editorarecomecos.com"})`
     },
     body: JSON.stringify(corpo)
-  });
+    });
+  } catch (e) {
+    throw new ErroInterno("FRETE-CONEXAO", `sem resposta do Melhor Envio (${e.message})`);
+  }
   const txt = await r.text();
-  if (!r.ok) throw new Error(`Melhor Envio ${r.status}: ${txt.slice(0, 300)}`);
-  const lista = JSON.parse(txt);
+  // 401 = token inválido ou de outro ambiente (token do Sandbox precisa de MELHOR_ENVIO_AMBIENTE=sandbox)
+  if (!r.ok) throw new ErroInterno(`FRETE-ME${r.status}`, `${apiBase()} respondeu ${r.status}: ${txt.slice(0, 300)}`);
+  let lista;
+  try { lista = JSON.parse(txt); } catch { throw new ErroInterno("FRETE-RESPOSTA", txt.slice(0, 200)); }
 
   const opcoes = (Array.isArray(lista) ? lista : [])
     .filter(s => !s.error && (s.custom_price || s.price))

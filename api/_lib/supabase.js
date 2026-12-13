@@ -1,6 +1,6 @@
 // Acesso ao banco (Supabase) pela API REST, só do lado do servidor.
 "use strict";
-const { env } = require("./util");
+const { env, ErroInterno } = require("./util");
 
 function cabecalhos(extra = {}) {
   const chave = env("SUPABASE_SECRET_KEY");
@@ -12,14 +12,14 @@ function cabecalhos(extra = {}) {
 
 function base() {
   const url = env("SUPABASE_URL").replace(/\/+$/, "");
-  if (!url || !env("SUPABASE_SECRET_KEY")) throw new Error("Supabase não configurado (SUPABASE_URL / SUPABASE_SECRET_KEY).");
+  if (!url || !env("SUPABASE_SECRET_KEY")) throw new ErroInterno("BANCO-CONFIG", "SUPABASE_URL ou SUPABASE_SECRET_KEY vazia");
   return `${url}/rest/v1/pedidos`;
 }
 
 async function pedir(url, opcoes) {
   const r = await fetch(url, opcoes);
   const txt = await r.text();
-  if (!r.ok) throw new Error(`Supabase ${r.status}: ${txt.slice(0, 300)}`);
+  if (!r.ok) throw new ErroInterno(`BANCO-${r.status}`, txt.slice(0, 300));
   return txt ? JSON.parse(txt) : null;
 }
 

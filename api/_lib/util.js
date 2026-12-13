@@ -16,10 +16,16 @@ class ErroCliente extends Error {
   constructor(mensagem, status = 400) { super(mensagem); this.status = status; this.publico = true; }
 }
 
+// Erro interno com um código curto (sem dados secretos) para facilitar o diagnóstico.
+class ErroInterno extends Error {
+  constructor(codigo, detalhe) { super(`${codigo}: ${detalhe}`); this.codigo = codigo; }
+}
+
 function tratarErro(res, err, contexto) {
   if (err && err.publico) return json(res, err.status, { erro: err.message });
   console.error(`[${contexto}]`, err);
-  return json(res, 500, { erro: "Não foi possível concluir agora. Tente novamente em instantes ou fale conosco pelo WhatsApp." });
+  const codigo = (err && err.codigo) || "ERRO-INTERNO";
+  return json(res, 500, { erro: `Não foi possível concluir agora (código ${codigo}). Tente novamente em instantes ou fale conosco pelo WhatsApp.`, codigo });
 }
 
 async function lerCorpo(req) {
@@ -57,4 +63,4 @@ function urlDoSite(req) {
 
 const centavosParaReais = c => Math.round(c) / 100;
 
-module.exports = { env, json, ErroCliente, tratarErro, lerCorpo, soDigitos, texto, cpfValido, emailValido, urlDoSite, centavosParaReais };
+module.exports = { env, json, ErroCliente, ErroInterno, tratarErro, lerCorpo, soDigitos, texto, cpfValido, emailValido, urlDoSite, centavosParaReais };

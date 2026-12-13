@@ -4,14 +4,16 @@
 const fs = require("fs");
 const path = require("path");
 const vm = require("vm");
-const { ErroCliente } = require("./util");
+const { ErroCliente, ErroInterno } = require("./util");
 
 let cache = null;
 
 function carregar() {
   if (cache) return cache;
   const arquivo = path.join(process.cwd(), "assets", "js", "books.js");
-  const codigo = fs.readFileSync(arquivo, "utf8");
+  let codigo;
+  try { codigo = fs.readFileSync(arquivo, "utf8"); }
+  catch (e) { throw new ErroInterno("CATALOGO", `não encontrei ${arquivo} (${e.code})`); }
   const ctx = { window: {} };
   vm.runInNewContext(codigo, ctx, { timeout: 1000 });
   cache = { livros: ctx.window.LIVROS || {}, loja: ctx.window.LOJA || {} };
