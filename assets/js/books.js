@@ -212,6 +212,13 @@ window.WHATS_NUMERO = "5521981814835";
    Valem para todos os livros que não tiverem pesoGramas / medidasCm próprios. */
 window.LOJA = {
   parcelasMax: 6,          // número máximo de parcelas no cartão
+  // Acréscimo (%) sobre o total do pedido em cada parcela, conforme a tabela
+  // do Mercado Pago. 1x é à vista (sem acréscimo). Usado na simulação de
+  // parcelas do checkout; atualize aqui se a tabela do Mercado Pago mudar.
+  jurosParcelas: {
+    2: 9.64, 3: 11.23, 4: 11.36, 5: 14.31, 6: 14.32,
+    7: 16.72, 8: 16.73, 9: 19.69, 10: 20.65, 11: 20.66, 12: 22.11
+  },
   pesoPadraoGramas: 150,
   medidasPadraoCm: { largura: 14, comprimento: 21, altura: 2 }
 };

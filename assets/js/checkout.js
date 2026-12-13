@@ -182,7 +182,23 @@
   // O Mercado Pago calcula as parcelas a partir do total; mostramos a tabela
   // já na tela, para o cliente saber as opções antes de preencher o cartão.
   let parcelasCache = { total: 0, lista: null };
+  // Simulação pela tabela de acréscimos de books.js (LOJA.jurosParcelas).
+  function parcelasDaTabela(totalReais) {
+    const tabela = (window.LOJA || {}).jurosParcelas;
+    if (!tabela || typeof tabela !== "object") return null;
+    const base = Math.round(totalReais * 100);
+    const lista = [];
+    for (let n = 1; n <= PARCELAS_MAX; n++) {
+      const pct = n === 1 ? 0 : Number(tabela[n]);
+      if (n > 1 && !(pct >= 0)) continue;
+      const totalC = Math.round(base * (1 + pct / 100));
+      lista.push({ n, valor: Math.ceil(totalC / n) / 100, total: totalC / 100, semJuros: pct === 0, pct });
+    }
+    return lista;
+  }
   async function buscarParcelas(totalReais) {
+    const daTabela = parcelasDaTabela(totalReais);
+    if (daTabela && daTabela.length) return daTabela;
     if (parcelasCache.total === totalReais && parcelasCache.lista) return parcelasCache.lista;
     const pk = estado.config && estado.config.mpPublicKey;
     if (!pk) return null;
@@ -216,7 +232,7 @@
     box.innerHTML = `
       <p class="installments__title"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18"/></svg><span>${destaque} no cartão de crédito</span></p>
       <ul class="installments__list">${lista.map(p => `<li><span>${p.n}x de <b>${fmt(p.valor)}</b></span><span class="${p.semJuros ? "is-free" : ""}">${p.n === 1 ? "à vista" : p.semJuros ? "sem juros" : `total ${fmt(p.total)}`}</span></li>`).join("")}</ul>
-      <p class="installments__note">Escolha o número de parcelas logo abaixo, depois de digitar o cartão. Os valores podem variar um pouco conforme a bandeira.</p>`;
+      <p class="installments__note">À vista no cartão, Pix ou boleto, sem acréscimo. Parcelado tem acréscimo do Mercado Pago, já incluído nos valores acima. Escolha as parcelas logo abaixo, depois de digitar o cartão.</p>`;
     box.hidden = false;
     linha.innerHTML = semJurosMax
       ? `ou até <strong>${semJurosMax.n}x de ${fmt(semJurosMax.valor)} sem juros</strong> no cartão`
