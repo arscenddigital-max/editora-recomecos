@@ -54,10 +54,14 @@ async function cotar(cepDestino, itens) {
     let motivo = "";
     if (/cloudflare|just a moment|attention required|<!doctype|<html/i.test(txt)) motivo = "bloqueio do firewall do Melhor Envio";
     else {
-      try { const j = JSON.parse(txt); motivo = j.message || j.error || (j.errors && JSON.stringify(j.errors)) || ""; }
+      try {
+        const j = JSON.parse(txt);
+        const campos = j.errors ? Object.entries(j.errors).map(([k, v]) => `${k}: ${[].concat(v).join(" ")}`).join(" | ") : "";
+        motivo = [j.message || j.error || "", campos].filter(Boolean).join(" — ");
+      }
       catch { motivo = txt; }
     }
-    motivo = String(motivo).replace(/\s+/g, " ").slice(0, 140);
+    motivo = String(motivo).replace(/\s+/g, " ").slice(0, 300);
     const e = new ErroInterno(`FRETE-ME${r.status}`, `${apiBase()} respondeu ${r.status}: ${txt.slice(0, 500)}`);
     e.motivo = motivo;
     throw e;
