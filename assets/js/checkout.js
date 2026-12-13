@@ -11,6 +11,7 @@
   const dig = v => String(v || "").replace(/\D/g, "");
   const esc = t => String(t ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const WHATS = `https://wa.me/${window.WHATS_NUMERO || "5521981814835"}`;
+  const PARCELAS_MAX = Math.max(1, Math.min(12, Number((window.LOJA || {}).parcelasMax) || 6));
 
   const estado = { cliente: null, endereco: null, frete: null, opcoes: [], config: null, brick: null, cepCotado: "" };
 
@@ -127,6 +128,7 @@
         </label>`).join("")}</div>`;
       estado.frete = d.opcoes[0];
       desenharResumo();
+      mostrarParcelas().then(() => { if (!estado.brick) $("#installments").hidden = true; });
     } catch (err) {
       estado.opcoes = [];
       area.innerHTML = `<div class="co-alert">${esc(err.message)} Se preferir, <a href="${WHATS}" target="_blank" rel="noopener">fale conosco pelo WhatsApp</a>.</div>`;
@@ -141,6 +143,7 @@
     if (e.target.name !== "frete") return;
     estado.frete = estado.opcoes.find(o => o.id === Number(e.target.value)) || null;
     desenharResumo();
+    mostrarParcelas();
   });
 
   $("#form-entrega").addEventListener("submit", e => {
@@ -175,6 +178,52 @@
     else etapa("entrega", "aberta");
   }));
 
+  /* ---------- Simulação de parcelamento (antes de digitar o cartão) ---------- */
+  // O Mercado Pago calcula as parcelas a partir do total; mostramos a tabela
+  // já na tela, para o cliente saber as opções antes de preencher o cartão.
+  let parcelasCache = { total: 0, lista: null };
+  async function buscarParcelas(totalReais) {
+    if (parcelasCache.total === totalReais && parcelasCache.lista) return parcelasCache.lista;
+    const pk = estado.config && estado.config.mpPublicKey;
+    if (!pk) return null;
+    try {
+      const url = `https://api.mercadopago.com/v1/payment_methods/installments?public_key=${encodeURIComponent(pk)}&amount=${totalReais.toFixed(2)}&payment_method_id=master&locale=pt-BR`;
+      const r = await fetch(url);
+      if (!r.ok) return null;
+      const d = await r.json();
+      const custos = (d[0] && d[0].payer_costs) || [];
+      const lista = custos
+        .filter(c => c.installments >= 1 && c.installments <= PARCELAS_MAX)
+        .map(c => ({ n: c.installments, valor: c.installment_amount, total: c.total_amount, semJuros: Number(c.installment_rate) === 0 }));
+      parcelasCache = { total: totalReais, lista };
+      return lista;
+    } catch { return null; }
+  }
+  const fmt = v => Number(v).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+  async function mostrarParcelas() {
+    const box = $("#installments"), linha = $("#t-parcel");
+    const total = totalCentavos() / 100;
+    const lista = await buscarParcelas(total);
+    if (!lista || !lista.length) {
+      box.innerHTML = `<p class="installments__title"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18"/></svg><span>Parcele em até ${PARCELAS_MAX}x no cartão de crédito</span></p><p class="installments__note">As parcelas aparecem assim que você digitar o número do cartão.</p>`;
+      box.hidden = false; linha.hidden = true; return;
+    }
+    const maior = lista[lista.length - 1];
+    const semJurosMax = [...lista].reverse().find(p => p.semJuros && p.n > 1);
+    const destaque = semJurosMax
+      ? `Parcele em até <strong>${semJurosMax.n}x de ${fmt(semJurosMax.valor)} sem juros</strong>`
+      : `Parcele em até <strong>${maior.n}x de ${fmt(maior.valor)}</strong>`;
+    box.innerHTML = `
+      <p class="installments__title"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18"/></svg><span>${destaque} no cartão de crédito</span></p>
+      <ul class="installments__list">${lista.map(p => `<li><span>${p.n}x de <b>${fmt(p.valor)}</b></span><span class="${p.semJuros ? "is-free" : ""}">${p.n === 1 ? "à vista" : p.semJuros ? "sem juros" : `total ${fmt(p.total)}`}</span></li>`).join("")}</ul>
+      <p class="installments__note">Escolha o número de parcelas logo abaixo, depois de digitar o cartão. Os valores podem variar um pouco conforme a bandeira.</p>`;
+    box.hidden = false;
+    linha.innerHTML = semJurosMax
+      ? `ou até <strong>${semJurosMax.n}x de ${fmt(semJurosMax.valor)} sem juros</strong> no cartão`
+      : `ou até <strong>${maior.n}x de ${fmt(maior.valor)}</strong> no cartão`;
+    linha.hidden = false;
+  }
+
   /* 3. Pagamento (Mercado Pago · Payment Brick) */
   function carregarSDK() {
     if (window.MercadoPago) return Promise.resolve();
@@ -189,6 +238,7 @@
     try { estado.brick?.unmount(); } catch {}
     estado.brick = null;
     $("#payment-brick").innerHTML = "";
+    $("#installments").hidden = true;
   }
   function alertaPagamento(msg) {
     $("#pay-alert").innerHTML = msg ? `<div class="co-alert" role="alert">${msg}</div>` : "";
@@ -200,6 +250,7 @@
     if (!cfg || !cfg.pronto || !cfg.pronto.pagamento || !cfg.mpPublicKey) {
       return alertaPagamento(`O pagamento pelo site ainda está sendo configurado. Por enquanto, <a href="${WHATS}" target="_blank" rel="noopener">finalize seu pedido pelo WhatsApp</a>.`);
     }
+    mostrarParcelas();
     $("#payment-brick").innerHTML = `<p class="co-loading">Carregando formas de pagamento…</p>`;
     try {
       await carregarSDK();
@@ -217,7 +268,7 @@
           }
         },
         customization: {
-          paymentMethods: { bankTransfer: "all", creditCard: "all", debitCard: "all", ticket: "all", maxInstallments: 6 },
+          paymentMethods: { bankTransfer: "all", creditCard: "all", debitCard: "all", ticket: "all", maxInstallments: PARCELAS_MAX },
           visual: {
             style: {
               theme: "default",

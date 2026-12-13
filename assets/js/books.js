@@ -211,6 +211,7 @@ window.WHATS_NUMERO = "5521981814835";
 /* Medidas para o cálculo do frete (livro já embalado).
    Valem para todos os livros que não tiverem pesoGramas / medidasCm próprios. */
 window.LOJA = {
+  parcelasMax: 6,          // número máximo de parcelas no cartão
   pesoPadraoGramas: 150,
   medidasPadraoCm: { largura: 14, comprimento: 21, altura: 2 }
 };
