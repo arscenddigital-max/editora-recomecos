@@ -36,6 +36,7 @@
           <h3>${esc(b.titulo)}</h3>
           <p class="book__author">${esc(b.autor)}</p>
           <div class="book__row">${priceHTML(b)}<button class="link-arrow" data-open-book="${esc(id)}">Resumo <i>→</i></button></div>
+          ${window.Carrinho?.vendavel(b) ? `<button class="book__add" data-add-cart="${esc(id)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 7h12l-1 13H7L6 7z"/><path d="M9 7V6a3 3 0 0 1 6 0v1"/></svg><span>Adicionar ao carrinho</span></button>` : ""}
         </div>
       </article>`).join("");
   }
@@ -474,7 +475,13 @@
       ? `Olá! Tenho interesse no livro "${b.titulo}" (R$ ${b.preco}). Como faço para comprar?`
       : `Olá! Tenho interesse no livro "${b.titulo}". Pode me passar mais informações?`);
     $("#modal-whats").href = `https://wa.me/${window.WHATS_NUMERO}?text=${encodeURIComponent(msg)}`;
-    $("#modal-whats span").textContent = b.cta || "Comprar pelo WhatsApp";
+    // Livro à venda no site: botão principal é o carrinho; o WhatsApp vira opção secundária
+    const podeComprar = !!window.Carrinho?.vendavel(b);
+    const addBtn = $("#modal-add");
+    addBtn.hidden = !podeComprar;
+    addBtn.dataset.addCart = id;
+    $("#modal-whats").classList.toggle("modal__whats--secondary", podeComprar);
+    $("#modal-whats span").textContent = podeComprar ? "Prefiro comprar pelo WhatsApp" : (b.cta || "Comprar pelo WhatsApp");
     modal.classList.add("is-open");
     modal.setAttribute("aria-hidden", "false");
     body.classList.add("modal-open");

@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Finalizar compra — Editora Recomeços</title>
+  <meta name="robots" content="noindex" />
+  <meta name="theme-color" content="#0B1F45" />
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="assets/css/fonts.css" />
+  <link rel="stylesheet" href="assets/css/style.css" />
+  <link rel="stylesheet" href="assets/css/loja.css" />
+</head>
+<body class="co-page" data-sem-gaveta>
+
+  <header class="co-header">
+    <div class="container header__inner">
+      <a href="index.html" class="brand" aria-label="Editora Recomeços — voltar ao site">
+        <img class="brand__logo" src="assets/img/logo-recomecos-clara.webp" alt="Editora Recomeços" width="447" height="150" />
+      </a>
+      <span class="co-secure"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Compra segura</span>
+      <a class="co-back" href="index.html#catalogo">← <span>Voltar aos livros</span></a>
+    </div>
+  </header>
+
+  <main class="co-main">
+    <div class="container">
+      <h1 class="co-title">Finalizar compra</h1>
+      <p class="co-sub">Preencha seus dados, escolha o frete e pague com Pix, cartão ou boleto — tudo aqui mesmo.</p>
+      <div class="co-test" id="co-test" hidden>
+        <span aria-hidden="true">🧪</span>
+        <div><strong>Loja em modo de teste.</strong> Nenhum valor é cobrado de verdade. Use os cartões e o Pix de teste do Mercado Pago.</div>
+      </div>
+
+      <!-- Carrinho vazio -->
+      <section class="co-empty" id="co-empty" hidden>
+        <h2>Seu carrinho está vazio</h2>
+        <p>Escolha um livro no catálogo para continuar.</p>
+        <a class="btn btn--gold" href="index.html#catalogo"><span>Ver os livros</span></a>
+      </section>
+
+      <div class="co-grid" id="co-grid" hidden>
+        <div class="co-steps">
+
+          <!-- 1. Dados -->
+          <section class="co-step" id="step-dados">
+            <div class="co-step__head"><span class="co-step__num">1</span><h2>Seus dados</h2><button class="co-edit" data-edit="dados" hidden>Alterar</button></div>
+            <div class="co-step__body">
+              <form id="form-dados" novalidate>
+                <div class="co-fields">
+                  <div class="co-field"><label for="f-nome">Nome completo</label><input id="f-nome" name="nome" autocomplete="name" required /><span class="co-err"></span></div>
+                  <div class="co-field co-field--3"><label for="f-email">E-mail</label><input id="f-email" name="email" type="email" autocomplete="email" inputmode="email" required /><span class="co-err"></span></div>
+                  <div class="co-field co-field--3"><label for="f-tel">Celular com DDD</label><input id="f-tel" name="telefone" type="tel" autocomplete="tel-national" inputmode="numeric" placeholder="(21) 99999-9999" required /><span class="co-err"></span></div>
+                  <div class="co-field co-field--3"><label for="f-cpf">CPF</label><input id="f-cpf" name="cpf" inputmode="numeric" placeholder="000.000.000-00" required /><span class="co-hint">Obrigatório para a nota e o envio.</span><span class="co-err"></span></div>
+                </div>
+                <div class="co-actions"><button class="btn btn--navy" type="submit"><span>Continuar</span></button></div>
+              </form>
+            </div>
+            <p class="co-summary-line" id="sum-dados" hidden></p>
+          </section>
+
+          <!-- 2. Entrega -->
+          <section class="co-step is-locked" id="step-entrega">
+            <div class="co-step__head"><span class="co-step__num">2</span><h2>Entrega</h2><button class="co-edit" data-edit="entrega" hidden>Alterar</button></div>
+            <div class="co-step__body">
+              <form id="form-entrega" novalidate>
+                <div class="co-fields">
+                  <div class="co-field co-field--3"><label for="f-cep">CEP</label>
+                    <input id="f-cep" name="cep" inputmode="numeric" autocomplete="postal-code" placeholder="00000-000" required />
+                    <a class="co-link" href="https://buscacepinter.correios.com.br/app/endereco/index.php" target="_blank" rel="noopener">Não sei meu CEP</a>
+                    <span class="co-err"></span>
+                  </div>
+                  <div class="co-field co-field--4"><label for="f-rua">Rua / Avenida</label><input id="f-rua" name="rua" autocomplete="address-line1" required /><span class="co-err"></span></div>
+                  <div class="co-field co-field--2"><label for="f-num">Número</label><input id="f-num" name="numero" autocomplete="address-line2" inputmode="numeric" required /><span class="co-err"></span></div>
+                  <div class="co-field co-field--3"><label for="f-comp">Complemento <small>(opcional)</small></label><input id="f-comp" name="complemento" placeholder="Apto, bloco, casa…" /></div>
+                  <div class="co-field co-field--3"><label for="f-bairro">Bairro</label><input id="f-bairro" name="bairro" required /><span class="co-err"></span></div>
+                  <div class="co-field co-field--4"><label for="f-cidade">Cidade</label><input id="f-cidade" name="cidade" autocomplete="address-level2" required /><span class="co-err"></span></div>
+                  <div class="co-field co-field--2"><label for="f-uf">Estado</label>
+                    <select id="f-uf" name="uf" autocomplete="address-level1" required>
+                      <option value="">UF</option>
+                      <option>AC</option><option>AL</option><option>AP</option><option>AM</option><option>BA</option><option>CE</option><option>DF</option><option>ES</option><option>GO</option><option>MA</option><option>MT</option><option>MS</option><option>MG</option><option>PA</option><option>PB</option><option>PR</option><option>PE</option><option>PI</option><option>RJ</option><option>RN</option><option>RS</option><option>RO</option><option>RR</option><option>SC</option><option>SP</option><option>SE</option><option>TO</option>
+                    </select><span class="co-err"></span>
+                  </div>
+                </div>
+
+                <h3 class="co-ship-title" style="font-family:var(--f-display);font-size:22px;color:var(--navy);margin:26px 0 12px;">Escolha o frete</h3>
+                <div id="ship-area"><p class="co-summary-line">Digite o CEP para ver as opções de entrega.</p></div>
+
+                <div class="co-actions"><button class="btn btn--navy" type="submit" id="btn-ir-pagamento"><span>Ir para o pagamento</span></button></div>
+              </form>
+            </div>
+            <p class="co-summary-line" id="sum-entrega" hidden></p>
+          </section>
+
+          <!-- 3. Pagamento -->
+          <section class="co-step is-locked" id="step-pagamento">
+            <div class="co-step__head"><span class="co-step__num">3</span><h2>Pagamento</h2></div>
+            <div class="co-step__body">
+              <div id="pay-alert"></div>
+              <div id="payment-brick"></div>
+            </div>
+          </section>
+        </div>
+
+        <!-- Resumo do pedido -->
+        <aside class="co-aside">
+          <div class="co-box co-box--collapsible" id="co-box">
+            <h2>Seu pedido</h2>
+            <ul class="co-items" id="co-items"></ul>
+            <div class="co-totals">
+              <div><span>Subtotal</span><span id="t-sub">R$ 0,00</span></div>
+              <div><span>Frete</span><span id="t-frete">—</span></div>
+              <div class="co-total"><span>Total</span><strong id="t-total">R$ 0,00</strong></div>
+            </div>
+            <ul class="co-trust">
+              <li>Pagamento processado pelo Mercado Pago</li>
+              <li>Pix aprovado na hora</li>
+              <li>Envio com código de rastreio</li>
+            </ul>
+          </div>
+        </aside>
+      </div>
+
+      <!-- Resultado -->
+      <section id="co-result" hidden></section>
+    </div>
+  </main>
+
+  <script src="assets/js/books.js"></script>
+  <script src="assets/js/loja.js"></script>
+  <script src="assets/js/checkout.js"></script>
+</body>
+</html>
