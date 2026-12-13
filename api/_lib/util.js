@@ -25,7 +25,8 @@ function tratarErro(res, err, contexto) {
   if (err && err.publico) return json(res, err.status, { erro: err.message });
   console.error(`[${contexto}]`, err);
   const codigo = (err && err.codigo) || "ERRO-INTERNO";
-  return json(res, 500, { erro: `Não foi possível concluir agora (código ${codigo}). Tente novamente em instantes ou fale conosco pelo WhatsApp.`, codigo });
+  const motivo = err && err.motivo ? ` Motivo: ${err.motivo}.` : "";
+  return json(res, 500, { erro: `Não foi possível concluir agora (código ${codigo}).${motivo} Tente novamente em instantes ou fale conosco pelo WhatsApp.`, codigo });
 }
 
 async function lerCorpo(req) {

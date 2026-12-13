@@ -49,7 +49,19 @@ async function cotar(cepDestino, itens) {
   }
   const txt = await r.text();
   // 401 = token inválido ou de outro ambiente (token do Sandbox precisa de MELHOR_ENVIO_AMBIENTE=sandbox)
-  if (!r.ok) throw new ErroInterno(`FRETE-ME${r.status}`, `${apiBase()} respondeu ${r.status}: ${txt.slice(0, 300)}`);
+  if (!r.ok) {
+    // Resumo do motivo (o Melhor Envio não devolve nada secreto aqui)
+    let motivo = "";
+    if (/cloudflare|just a moment|attention required|<!doctype|<html/i.test(txt)) motivo = "bloqueio do firewall do Melhor Envio";
+    else {
+      try { const j = JSON.parse(txt); motivo = j.message || j.error || (j.errors && JSON.stringify(j.errors)) || ""; }
+      catch { motivo = txt; }
+    }
+    motivo = String(motivo).replace(/\s+/g, " ").slice(0, 140);
+    const e = new ErroInterno(`FRETE-ME${r.status}`, `${apiBase()} respondeu ${r.status}: ${txt.slice(0, 500)}`);
+    e.motivo = motivo;
+    throw e;
+  }
   let lista;
   try { lista = JSON.parse(txt); } catch { throw new ErroInterno("FRETE-RESPOSTA", txt.slice(0, 200)); }
 
