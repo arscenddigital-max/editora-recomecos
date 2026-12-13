@@ -4,7 +4,21 @@
   "headers": [
     {
       "source": "/assets/img/(.*)",
-      "headers": [{ "key": "Cache-Control", "value": "public, max-age=604800" }]
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=604800"
+        }
+      ]
     }
-  ]
+  ],
+  "regions": [
+    "gru1"
+  ],
+  "functions": {
+    "api/**/*.js": {
+      "includeFiles": "assets/js/books.js",
+      "maxDuration": 15
+    }
+  }
 }

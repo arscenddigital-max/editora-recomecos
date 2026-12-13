@@ -21,6 +21,7 @@
   <link rel="preload" href="assets/img/logo-recomecos-clara.webp" as="image" />
   <link rel="stylesheet" href="assets/css/fonts.css" />
   <link rel="stylesheet" href="assets/css/style.css" />
+  <link rel="stylesheet" href="assets/css/loja.css" />
 </head>
 <body class="is-ready">
 
@@ -75,7 +76,7 @@
             <p class="eyebrow eyebrow--dark reveal">Catálogo</p>
             <h2 class="h2 reveal" data-delay="1">Livros que <em>alcançam corações</em></h2>
           </div>
-          <p class="section-head__aside reveal" data-delay="2">Clique em um livro para ler o resumo e fazer seu pedido diretamente pelo WhatsApp.</p>
+          <p class="section-head__aside reveal" data-delay="2">Clique em um livro para ler o resumo. Compre aqui mesmo pelo site, com Pix, cartão ou boleto.</p>
         </div>
 
         <div class="filters reveal" role="tablist" aria-label="Filtrar livros por tema">
@@ -602,6 +603,7 @@
           <div class="modal__text" id="modal-text"></div>
           <div class="modal__buy">
             <span class="price" id="modal-price"></span>
+            <button class="btn btn--gold" id="modal-add" data-add-cart="" hidden><span>Adicionar ao carrinho</span></button>
             <a class="btn btn--gold" id="modal-whats" href="#" target="_blank" rel="noopener"><span>Comprar pelo WhatsApp</span></a>
           </div>
         </div>
@@ -610,6 +612,7 @@
   </div>
 
   <script src="assets/js/books.js"></script>
+  <script src="assets/js/loja.js"></script>
   <script src="assets/js/main.js"></script>
 </body>
 </html>

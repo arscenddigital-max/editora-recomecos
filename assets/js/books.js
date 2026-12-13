@@ -11,6 +11,11 @@
    - categoria: espiritualidade | testemunhos | quadrinhos | historia
                 (ou "lancamento" para aparecer em Próximos lançamentos)
    - selo:     etiqueta dourada na capa (opcional)
+   LOJA (compra pelo site):
+   - um livro com "preco" aparece com o botão "Adicionar ao carrinho"
+   - gratis: true  → entra no carrinho por R$ 0,00 (o cliente paga só o frete)
+   - pesoGramas / medidasCm → opcional; sem eles vale o padrão de window.LOJA (lá embaixo)
+   - vendaOnline: false → esconde o botão de compra daquele livro
    A ORDEM aqui é a ordem em que os livros aparecem no site.
    ========================================================= */
 window.LIVROS = {
@@ -88,6 +93,7 @@ window.LIVROS = {
     kicker: "Revista em quadrinhos · +16",
     titulo: "Drogas: Liberdade ou Ilusão?",
     autor: "Irmão Ricardo Lavra Lima",
+    gratis: true,
     precoTexto: "Gratuito",
     precoNota: "pague somente o frete",
     cta: "Pedir meu exemplar",
@@ -201,3 +207,18 @@ window.LIVROS = {
 };
 
 window.WHATS_NUMERO = "5521981814835";
+
+/* Medidas para o cálculo do frete (livro já embalado).
+   Valem para todos os livros que não tiverem pesoGramas / medidasCm próprios. */
+window.LOJA = {
+  parcelasMax: 6,          // número máximo de parcelas no cartão
+  // Acréscimo (%) sobre o total do pedido em cada parcela, conforme a tabela
+  // do Mercado Pago. 1x é à vista (sem acréscimo). Usado na simulação de
+  // parcelas do checkout; atualize aqui se a tabela do Mercado Pago mudar.
+  jurosParcelas: {
+    2: 9.64, 3: 11.23, 4: 11.36, 5: 14.31, 6: 14.32,
+    7: 16.72, 8: 16.73, 9: 19.69, 10: 20.65, 11: 20.66, 12: 22.11
+  },
+  pesoPadraoGramas: 150,
+  medidasPadraoCm: { largura: 14, comprimento: 21, altura: 2 }
+};

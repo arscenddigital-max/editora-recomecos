@@ -43,3 +43,21 @@ git push
 ```
 
 A Vercel publica automaticamente a cada `git push`.
+
+## Loja (carrinho, frete e pagamento)
+
+- **Carrinho:** `assets/js/loja.js` (fica guardado no navegador do cliente).
+- **Checkout:** `checkout.html` + `assets/js/checkout.js` — dados, CEP, frete (Melhor Envio) e pagamento (Mercado Pago · Payment Brick: Pix, cartão e boleto).
+- **Servidor:** pasta `api/` (funções da Vercel). Os preços e medidas vêm sempre de `assets/js/books.js`; o servidor recalcula tudo e nunca confia no valor enviado pelo navegador.
+- **Pedidos:** tabela `pedidos` no Supabase.
+
+Variáveis na Vercel (Settings → Environment Variables):
+
+| Nome | Para quê |
+|---|---|
+| `SUPABASE_URL`, `SUPABASE_SECRET_KEY` | gravar os pedidos |
+| `MP_PUBLIC_KEY`, `MP_ACCESS_TOKEN` | pagamento (Mercado Pago) |
+| `MP_WEBHOOK_SECRET` | opcional: confere a assinatura do aviso automático |
+| `MELHOR_ENVIO_TOKEN`, `MELHOR_ENVIO_AMBIENTE` (`sandbox` ou `producao`), `MELHOR_ENVIO_CEP_ORIGEM`, `MELHOR_ENVIO_EMAIL` | frete |
+
+Para um livro aparecer com "Adicionar ao carrinho", ele precisa de `preco` (ou `gratis: true`) no `books.js`.
