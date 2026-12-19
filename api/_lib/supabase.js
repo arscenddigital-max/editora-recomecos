@@ -11,7 +11,10 @@ function cabecalhos(extra = {}) {
 }
 
 function base() {
-  const url = env("SUPABASE_URL").replace(/\/+$/, "");
+  // Usa só o endereço do projeto (https://xxxx.supabase.co), mesmo que a
+  // variável tenha sido colada com um caminho a mais (ex.: /rest/v1/).
+  let url = env("SUPABASE_URL").trim();
+  try { url = new URL(url).origin; } catch { url = url.replace(/\/+$/, ""); }
   if (!url || !env("SUPABASE_SECRET_KEY")) throw new ErroInterno("BANCO-CONFIG", "SUPABASE_URL ou SUPABASE_SECRET_KEY vazia");
   return `${url}/rest/v1/pedidos`;
 }
