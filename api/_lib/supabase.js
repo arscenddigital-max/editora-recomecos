@@ -79,4 +79,21 @@ async function liberarAviso(id) {
   });
 }
 
-module.exports = { criarPedido, atualizarPedido, buscarPedido, reservarAviso, liberarAviso };
+// Pedidos pagos que estão no Melhor Envio e ainda não receberam o e-mail de rastreio.
+async function pedidosSemRastreio(limite = 50) {
+  const desde = new Date(Date.now() - 60 * 864e5).toISOString();
+  const q = `status=eq.pago&me_carrinho_id=not.is.null&rastreio_email_em=is.null&criado_em=gte.${desde}&order=criado_em.asc&limit=${limite}&select=*`;
+  return (await pedir(`${base()}?${q}`, { headers: cabecalhos() })) || [];
+}
+
+// Marca o e-mail de rastreio como enviado, só se ainda não estiver marcado.
+async function reservarRastreio(id, codigo) {
+  const linhas = await pedir(`${base()}?id=eq.${encodeURIComponent(id)}&rastreio_email_em=is.null&select=*`, {
+    method: "PATCH",
+    headers: cabecalhos({ Prefer: "return=representation" }),
+    body: JSON.stringify({ rastreio_codigo: codigo, rastreio_email_em: new Date().toISOString() })
+  });
+  return linhas[0] || null;
+}
+
+module.exports = { criarPedido, atualizarPedido, buscarPedido, reservarAviso, liberarAviso, pedidosSemRastreio, reservarRastreio };

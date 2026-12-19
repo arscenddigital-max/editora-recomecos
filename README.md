@@ -60,6 +60,7 @@ Variáveis na Vercel (Settings → Environment Variables):
 | `MP_WEBHOOK_SECRET` | opcional: confere a assinatura do aviso automático |
 | `MELHOR_ENVIO_TOKEN`, `MELHOR_ENVIO_AMBIENTE` (`sandbox` ou `producao`), `MELHOR_ENVIO_CEP_ORIGEM`, `MELHOR_ENVIO_EMAIL` | frete |
 | `MELHOR_ENVIO_DOCUMENTO` | CPF ou CNPJ do remetente (vai na etiqueta) |
+| `CRON_SECRET` | Senha que o agendamento do Supabase usa para chamar `/api/rastreio` |
 | `RESEND_API_KEY` | Chave do Resend para enviar os e-mails de pedido (cliente e editora) |
 | `EMAIL_AVISO` | (opcional) quem recebe o aviso de venda; vários separados por vírgula. Padrão: editorarecomecos@gmail.com |
 | `EMAIL_REMETENTE` | (opcional) remetente. Padrão: `Editora Recomeços <pedidos@editorarecomecos.com>` (domínio verificado no Resend) |
@@ -85,3 +86,14 @@ No mesmo momento, o envio do pedido pago é colocado no **carrinho do Melhor Env
 A etiqueta **não** é paga nem gerada automaticamente: a editora confere, paga e imprime no painel.
 Os dados do remetente ficam em `api/_lib/remetente.js`; o CPF/CNPJ na variável `MELHOR_ENVIO_DOCUMENTO`.
 Se der errado, o aviso de venda por e-mail diz o motivo e o pedido guarda o erro em `me_erro`.
+
+### E-mail de rastreio ("Seu livro está a caminho")
+
+`/api/rastreio` consulta no Melhor Envio os pedidos pagos que já estão lá e, quando a etiqueta
+tem código de rastreio, envia ao cliente o e-mail com o link (uma vez por pedido).
+É chamado a cada 2 horas por um agendamento no Supabase (pg_cron) e protegido por `CRON_SECRET`.
+
+```sql
+alter table public.pedidos add column if not exists rastreio_codigo text;
+alter table public.pedidos add column if not exists rastreio_email_em timestamptz;
+```

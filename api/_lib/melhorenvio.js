@@ -157,4 +157,31 @@ async function adicionarAoCarrinho(pedido, itens) {
   return String(j.id);
 }
 
-module.exports = { cotar, adicionarAoCarrinho };
+// Consulta o rastreio de vários envios de uma vez: { idDoEnvio: codigoOuNull }
+async function rastreios(ids) {
+  const token = env("MELHOR_ENVIO_TOKEN");
+  if (!token || !ids.length) return {};
+  const r = await fetch(`${apiBase()}/api/v2/me/shipment/tracking`, {
+    method: "POST",
+    headers: {
+      Accept: "application/json",
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${token}`,
+      "User-Agent": `Editora Recomecos (${env("MELHOR_ENVIO_EMAIL") || "contato@editorarecomecos.com"})`
+    },
+    body: JSON.stringify({ orders: ids })
+  });
+  const txt = await r.text();
+  if (!r.ok) throw new Error(`Melhor Envio ${r.status}: ${txt.replace(/\s+/g, " ").slice(0, 200)}`);
+  let j = {};
+  try { j = JSON.parse(txt); } catch {}
+  const saida = {};
+  for (const id of ids) {
+    const o = j && j[id];
+    const codigo = o && !/cancel/i.test(String(o.status || "")) ? String(o.tracking || "").trim() : "";
+    saida[id] = codigo || null;
+  }
+  return saida;
+}
+
+module.exports = { cotar, adicionarAoCarrinho, rastreios };
