@@ -3,7 +3,9 @@
 // (a coluna email_enviado_em no Supabase garante isso).
 "use strict";
 const { env } = require("./util");
-const { reservarAviso, liberarAviso } = require("./supabase");
+const { reservarAviso, liberarAviso, atualizarPedido } = require("./supabase");
+const { adicionarAoCarrinho } = require("./melhorenvio");
+const { montarItens } = require("./catalogo");
 
 const AVISO_PADRAO = "editorarecomecos@gmail.com";
 const REMETENTE_PADRAO = "Editora Recomeços <pedidos@editorarecomecos.com>";
@@ -64,13 +66,31 @@ function emailCliente(p) {
 function emailEditora(p) {
   const tel = String(p.cliente_telefone || "");
   return moldura(`Nova venda · pedido nº ${esc(p.numero)}`, `
-    <p style="margin:0 0 16px;">Pagamento aprovado via <b>${esc(METODO[p.metodo_pagamento] || p.metodo_pagamento)}</b>. Gere a etiqueta no Melhor Envio com o serviço <b>${esc(p.frete_servico)}</b>.</p>
+    <p style="margin:0 0 12px;">Pagamento aprovado via <b>${esc(METODO[p.metodo_pagamento] || p.metodo_pagamento)}</b>.</p>
+    ${p.me_carrinho_id
+      ? `<p style="margin:0 0 16px;padding:12px 14px;background:#eef7ef;border-radius:8px;">O envio (<b>${esc(p.frete_servico)}</b>) já está no <b>carrinho do Melhor Envio</b>, com destinatário e medidas preenchidos. Confira, pague e imprima a etiqueta: <a href="https://melhorenvio.com.br/carrinho" style="color:${OURO};">abrir o carrinho</a>.</p>`
+      : `<p style="margin:0 0 16px;padding:12px 14px;background:#fdf0e6;border-radius:8px;">Não foi possível colocar o envio no carrinho do Melhor Envio${p.me_erro ? ` (${esc(p.me_erro)})` : ""}. Gere a etiqueta manualmente com o serviço <b>${esc(p.frete_servico)}</b>.</p>`}
     ${tabelaItens(p)}
     <p style="margin:18px 0 4px;font-weight:bold;">Cliente</p>
     <p style="margin:0 0 12px;color:#5b5446;">${esc(p.cliente_nome)}<br>CPF ${esc(p.cliente_cpf)}<br>${esc(p.cliente_email)}<br><a href="https://wa.me/55${esc(tel)}" style="color:${OURO};">${esc(tel)}</a> (WhatsApp)</p>
     <p style="margin:0 0 4px;font-weight:bold;">Endereço de entrega</p>
     <p style="margin:0 0 16px;color:#5b5446;">${esc(p.cliente_nome)}<br>${linhaEndereco(p.endereco)}</p>
     <p style="margin:0;color:#7a6f5c;font-size:13px;">Mercado Pago: pagamento ${esc(p.mp_payment_id)} · pedido ${esc(p.id)}</p>`);
+}
+
+// Coloca o envio no carrinho do Melhor Envio (uma vez só). Não paga a etiqueta.
+async function colocarNoCarrinho(p) {
+  if (p.me_carrinho_id) return;
+  try {
+    const itens = montarItens((p.itens || []).map(i => ({ id: i.id, qtd: i.qtd })));
+    p.me_carrinho_id = await adicionarAoCarrinho(p, itens);
+    p.me_erro = null;
+  } catch (err) {
+    console.error("[melhor-envio carrinho]", err.message);
+    p.me_erro = String(err.message).slice(0, 300);
+  }
+  try { await atualizarPedido(p.id, { me_carrinho_id: p.me_carrinho_id || null, me_erro: p.me_erro }); }
+  catch (err) { console.error("[melhor-envio carrinho] não salvou no pedido", err.message); }
 }
 
 async function enviar(msg) {
@@ -90,6 +110,7 @@ async function seFoiPago(pedido) {
     if (!env("RESEND_API_KEY")) return console.warn("[email] RESEND_API_KEY vazia; e-mails não enviados");
     const p = await reservarAviso(pedido.id); // só um processo consegue reservar
     if (!p) return;
+    await colocarNoCarrinho(p);
     const remetente = env("EMAIL_REMETENTE") || REMETENTE_PADRAO;
     const aviso = (env("EMAIL_AVISO") || AVISO_PADRAO).split(",").map(s => s.trim()).filter(Boolean);
     const responder = env("EMAIL_RESPONDER_PARA") || aviso[0];
