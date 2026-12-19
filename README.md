@@ -59,5 +59,18 @@ Variáveis na Vercel (Settings → Environment Variables):
 | `MP_PUBLIC_KEY`, `MP_ACCESS_TOKEN` | pagamento (Mercado Pago) |
 | `MP_WEBHOOK_SECRET` | opcional: confere a assinatura do aviso automático |
 | `MELHOR_ENVIO_TOKEN`, `MELHOR_ENVIO_AMBIENTE` (`sandbox` ou `producao`), `MELHOR_ENVIO_CEP_ORIGEM`, `MELHOR_ENVIO_EMAIL` | frete |
+| `RESEND_API_KEY` | Chave do Resend para enviar os e-mails de pedido (cliente e editora) |
+| `EMAIL_AVISO` | (opcional) quem recebe o aviso de venda; vários separados por vírgula. Padrão: editorarecomecos@gmail.com |
+| `EMAIL_REMETENTE` | (opcional) remetente. Padrão: `Editora Recomeços <pedidos@editorarecomecos.com>` (domínio verificado no Resend) |
 
 Para um livro aparecer com "Adicionar ao carrinho", ele precisa de `preco` (ou `gratis: true`) no `books.js`.
+
+### E-mails de pedido
+
+Quando um pedido fica **pago** (cartão na hora, ou Pix/boleto confirmados depois), o site envia
+um e-mail de confirmação ao cliente e um aviso de venda à editora, uma única vez por pedido.
+Precisa da coluna `email_enviado_em` na tabela `pedidos`:
+
+```sql
+alter table public.pedidos add column if not exists email_enviado_em timestamptz;
+```

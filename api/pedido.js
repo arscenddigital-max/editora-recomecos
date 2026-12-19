@@ -7,6 +7,7 @@ const { montarItens, subtotalCentavos } = require("./_lib/catalogo");
 const { cotar } = require("./_lib/melhorenvio");
 const { criarPedido, atualizarPedido } = require("./_lib/supabase");
 const mp = require("./_lib/mercadopago");
+const { seFoiPago } = require("./_lib/email");
 
 function validarCliente(c = {}) {
   const nome = texto(c.nome, 100).replace(/\s+/g, " ");
@@ -123,12 +124,13 @@ module.exports = async (req, res) => {
 
     const pg = r.dados;
     const status = mp.statusDoPedido(pg.status);
-    await atualizarPedido(pedido.id, {
+    const atualizado = await atualizarPedido(pedido.id, {
       status,
       mp_payment_id: String(pg.id),
       mp_status: pg.status,
       mp_status_detalhe: pg.status_detail
     });
+    await seFoiPago(atualizado);
 
     const resposta = { pedido: pedido.id, numero: pedido.numero, status, metodo, total: centavosParaReais(total) };
     if (status === "recusado") resposta.mensagem = mp.motivoRecusa(pg.status_detail);

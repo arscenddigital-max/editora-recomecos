@@ -4,6 +4,7 @@
 const { json, lerCorpo } = require("./_lib/util");
 const { buscarPedido, atualizarPedido } = require("./_lib/supabase");
 const mp = require("./_lib/mercadopago");
+const { seFoiPago } = require("./_lib/email");
 
 module.exports = async (req, res) => {
   try {
@@ -21,12 +22,13 @@ module.exports = async (req, res) => {
     if (!p) return json(res, 200, { ok: true });
     // Um pedido pode ter tido tentativas anteriores; só atualiza pelo pagamento atual ou se for aprovação.
     if (p.mp_payment_id && p.mp_payment_id !== String(pg.id) && pg.status !== "approved") return json(res, 200, { ok: true });
-    await atualizarPedido(pedidoId, {
+    const atualizado = await atualizarPedido(pedidoId, {
       status: mp.statusDoPedido(pg.status),
       mp_payment_id: String(pg.id),
       mp_status: pg.status,
       mp_status_detalhe: pg.status_detail
     });
+    await seFoiPago(atualizado);
     json(res, 200, { ok: true });
   } catch (err) {
     console.error("[webhook-mp]", err);
