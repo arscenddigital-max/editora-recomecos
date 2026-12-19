@@ -55,8 +55,8 @@ function moldura(titulo, corpo) {
 
 function emailCliente(p) {
   const primeiro = esc(String(p.cliente_nome || "").split(" ")[0]);
-  return moldura(`Pedido nº ${esc(p.numero)} confirmado`, `
-    <p style="margin:0 0 16px;">Olá, ${primeiro}! Recebemos o pagamento do seu pedido. Obrigado por comprar com a Editora Recomeços.</p>
+  return moldura(`Compra confirmada!`, `
+    <p style="margin:0 0 16px;">Olá, ${primeiro}! Recebemos o pagamento da sua compra. Obrigado por comprar com a Editora Recomeços.</p>
     ${tabelaItens(p)}
     <p style="margin:18px 0 4px;font-weight:bold;">Entrega</p>
     <p style="margin:0 0 16px;color:#5b5446;">${linhaEndereco(p.endereco)}</p>
@@ -115,7 +115,7 @@ async function seFoiPago(pedido) {
     const aviso = (env("EMAIL_AVISO") || AVISO_PADRAO).split(",").map(s => s.trim()).filter(Boolean);
     const responder = env("EMAIL_RESPONDER_PARA") || aviso[0];
     const envios = await Promise.allSettled([
-      enviar({ from: remetente, to: [p.cliente_email], reply_to: responder, subject: `Pedido nº ${p.numero} confirmado · Editora Recomeços`, html: emailCliente(p) }),
+      enviar({ from: remetente, to: [p.cliente_email], reply_to: responder, subject: `Compra confirmada · Editora Recomeços`, html: emailCliente(p) }),
       enviar({ from: remetente, to: aviso, reply_to: p.cliente_email, subject: `Nova venda no site · pedido nº ${p.numero} · ${reais(p.total)}`, html: emailEditora(p) })
     ]);
     envios.forEach((e, i) => { if (e.status === "rejected") console.error(`[email] falha no e-mail ${i ? "da editora" : "do cliente"}:`, e.reason.message); });
