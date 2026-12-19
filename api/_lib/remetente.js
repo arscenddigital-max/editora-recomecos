@@ -3,13 +3,13 @@
 // O CEP vem de MELHOR_ENVIO_CEP_ORIGEM.
 "use strict";
 module.exports = {
-  nome: "",
-  telefone: "",
+  nome: "Editora Recomeços",
+  telefone: "21981814835",
   email: "editorarecomecos@gmail.com",
-  rua: "",
-  numero: "",
+  rua: "Avenida Parque das Águas",
+  numero: "12",
   complemento: "",
-  bairro: "",
-  cidade: "",
-  uf: ""
+  bairro: "Vale das Pedrinhas",
+  cidade: "Guapimirim",
+  uf: "RJ"
 };
