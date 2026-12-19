@@ -19,7 +19,18 @@ function base() {
 async function pedir(url, opcoes) {
   const r = await fetch(url, opcoes);
   const txt = await r.text();
-  if (!r.ok) throw new ErroInterno(`BANCO-${r.status}`, txt.slice(0, 300));
+  if (!r.ok) {
+    const err = new ErroInterno(`BANCO-${r.status}`, txt.slice(0, 300));
+    let host = "";
+    try { host = new URL(url).host; } catch {}
+    let j = null;
+    try { j = JSON.parse(txt); } catch {}
+    if (j && j.code === "PGRST205") err.motivo = `a tabela pedidos não existe no projeto do Supabase ${host}`;
+    else if (j && (j.message || j.msg)) err.motivo = `${String(j.message || j.msg).slice(0, 160)} (projeto ${host})`;
+    else if (r.status === 404) err.motivo = `o endereço ${host} não respondeu como um projeto do Supabase; confira SUPABASE_URL`;
+    else if (r.status === 401 || r.status === 403) err.motivo = `chave SUPABASE_SECRET_KEY recusada pelo projeto ${host}`;
+    throw err;
+  }
   return txt ? JSON.parse(txt) : null;
 }
 
