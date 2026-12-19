@@ -3,7 +3,7 @@
 // (a coluna email_enviado_em no Supabase garante isso).
 "use strict";
 const { env } = require("./util");
-const { reservarAviso, liberarAviso, atualizarPedido } = require("./supabase");
+const { reservarAviso, liberarAviso, atualizarPedido, reservarRastreio } = require("./supabase");
 const { adicionarAoCarrinho } = require("./melhorenvio");
 const { montarItens } = require("./catalogo");
 
@@ -125,4 +125,41 @@ async function seFoiPago(pedido) {
   }
 }
 
-module.exports = { seFoiPago, emailCliente, emailEditora };
+const linkRastreio = codigo => `https://www.melhorrastreio.com.br/rastreio/${encodeURIComponent(codigo)}`;
+
+function emailEnviado(p, codigo) {
+  const primeiro = esc(String(p.cliente_nome || "").split(" ")[0]);
+  const itens = (Array.isArray(p.itens) ? p.itens : []).map(i => esc(i.titulo)).join(", ");
+  const prazo = p.frete_prazo_dias ? ` O prazo estimado é de até ${esc(p.frete_prazo_dias)} dias úteis.` : "";
+  return moldura("Seu livro está a caminho!", `
+    <p style="margin:0 0 16px;">Olá, ${primeiro}! Sua compra (${itens}) foi postada pelo <b>${esc(p.frete_servico)}</b>.${prazo}</p>
+    <p style="margin:0 0 6px;color:#5b5446;">Código de rastreio</p>
+    <p style="margin:0 0 20px;font-size:20px;letter-spacing:1px;font-weight:bold;">${esc(codigo)}</p>
+    <p style="margin:0 0 22px;"><a href="${linkRastreio(codigo)}" style="display:inline-block;background:${OURO};color:#fff;text-decoration:none;padding:13px 26px;border-radius:999px;font-weight:bold;">Acompanhar entrega</a></p>
+    <p style="margin:0 0 6px;font-weight:bold;">Endereço de entrega</p>
+    <p style="margin:0 0 16px;color:#5b5446;">${linhaEndereco(p.endereco)}</p>
+    <p style="margin:0;">O rastreio pode levar algumas horas para mostrar a primeira movimentação. Dúvidas? É só responder este e-mail.</p>`);
+}
+
+// Envia "Seu livro está a caminho" uma única vez por pedido.
+async function avisarEnvio(pedido, codigo) {
+  const p = await reservarRastreio(pedido.id, codigo);
+  if (!p) return false;
+  const aviso = (env("EMAIL_AVISO") || AVISO_PADRAO).split(",").map(x => x.trim()).filter(Boolean);
+  try {
+    await enviar({
+      from: env("EMAIL_REMETENTE") || REMETENTE_PADRAO,
+      to: [p.cliente_email],
+      reply_to: env("EMAIL_RESPONDER_PARA") || aviso[0],
+      subject: "Seu livro está a caminho · Editora Recomeços",
+      html: emailEnviado(p, codigo)
+    });
+    return true;
+  } catch (err) {
+    console.error("[email rastreio]", err.message);
+    await atualizarPedido(p.id, { rastreio_email_em: null }); // tenta de novo na próxima consulta
+    return false;
+  }
+}
+
+module.exports = { seFoiPago, emailCliente, emailEditora, emailEnviado, avisarEnvio };
