@@ -3,6 +3,7 @@
 const { json, tratarErro } = require("./_lib/util");
 const { buscarPedido, atualizarPedido } = require("./_lib/supabase");
 const mp = require("./_lib/mercadopago");
+const { seFoiPago } = require("./_lib/email");
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -19,6 +20,7 @@ module.exports = async (req, res) => {
       const novo = mp.statusDoPedido(pg.status);
       if (novo !== p.status || pg.status !== p.mp_status) {
         p = (await atualizarPedido(id, { status: novo, mp_status: pg.status, mp_status_detalhe: pg.status_detail })) || p;
+        await seFoiPago(p);
       }
     }
     json(res, 200, { numero: p.numero, status: p.status, metodo: p.metodo_pagamento, total: Number(p.total) });

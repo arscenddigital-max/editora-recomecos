@@ -60,4 +60,23 @@ async function buscarPedido(id) {
   return linhas[0] || null;
 }
 
-module.exports = { criarPedido, atualizarPedido, buscarPedido };
+// Marca o pedido como "e-mail enviado" só se ainda não estiver marcado.
+// Devolve o pedido se a marcação foi feita agora (evita e-mails duplicados).
+async function reservarAviso(id) {
+  const linhas = await pedir(`${base()}?id=eq.${encodeURIComponent(id)}&email_enviado_em=is.null&select=*`, {
+    method: "PATCH",
+    headers: cabecalhos({ Prefer: "return=representation" }),
+    body: JSON.stringify({ email_enviado_em: new Date().toISOString() })
+  });
+  return linhas[0] || null;
+}
+
+async function liberarAviso(id) {
+  await pedir(`${base()}?id=eq.${encodeURIComponent(id)}`, {
+    method: "PATCH",
+    headers: cabecalhos(),
+    body: JSON.stringify({ email_enviado_em: null })
+  });
+}
+
+module.exports = { criarPedido, atualizarPedido, buscarPedido, reservarAviso, liberarAviso };
