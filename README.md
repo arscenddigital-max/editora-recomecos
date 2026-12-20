@@ -97,3 +97,18 @@ tem código de rastreio, envia ao cliente o e-mail com o link (uma vez por pedid
 alter table public.pedidos add column if not exists rastreio_codigo text;
 alter table public.pedidos add column if not exists rastreio_email_em timestamptz;
 ```
+
+### Meus pedidos e área da editora
+
+- `/meus-pedidos`: o cliente digita o e-mail e recebe um link de acesso (sem senha, vale 7 dias).
+  Os e-mails da compra e do envio trazem o botão "Ver meu pedido" (link válido por 30 dias).
+- `/editora`: só o e-mail da editora (`EDITORA_EMAIL`, padrão editorarecomecos@gmail.com) recebe o link (vale 3 dias).
+  Lista os pedidos por etapa e permite: reenviar ao carrinho do Melhor Envio, informar rastreio de etiqueta feita à mão,
+  reenviar o e-mail de compra e marcar como entregue.
+- O agendamento de `/api/rastreio` também marca "Enviado" e "Entregue" pela situação no Melhor Envio.
+
+```sql
+alter table public.pedidos add column if not exists me_status text;
+alter table public.pedidos add column if not exists enviado_em timestamptz;
+alter table public.pedidos add column if not exists entregue_em timestamptz;
+```

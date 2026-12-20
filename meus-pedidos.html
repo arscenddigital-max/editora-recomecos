@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Meus pedidos — Editora Recomeços</title>
+  <meta name="robots" content="noindex" />
+  <meta name="theme-color" content="#0B1F45" />
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="assets/css/fonts.css" />
+  <link rel="stylesheet" href="assets/css/style.css" />
+  <link rel="stylesheet" href="assets/css/loja.css" />
+  <link rel="stylesheet" href="assets/css/area.css" />
+</head>
+<body class="co-page" data-sem-gaveta>
+  <header class="co-header">
+    <div class="container header__inner">
+      <a href="index.html" class="brand" aria-label="Editora Recomeços — voltar ao site">
+        <img class="brand__logo" src="assets/img/logo-recomecos-clara.webp" alt="Editora Recomeços" width="447" height="150" />
+      </a>
+      <a class="co-back" href="index.html#catalogo">← <span>Voltar aos livros</span></a>
+    </div>
+  </header>
+
+  <main class="co-main">
+    <div class="container area">
+      <div class="area__top">
+        <div>
+          <h1 class="co-title">Meus pedidos</h1>
+          <p class="co-sub" id="area-sub">Acompanhe suas compras, o envio e a entrega.</p>
+        </div>
+        <button class="area__sair" id="sair" hidden>Sair</button>
+      </div>
+
+      <!-- Entrar -->
+      <section class="co-step area-login" id="login" hidden>
+        <h2 class="area-login__title">Receba um link de acesso</h2>
+        <p class="area-login__text">Digite o e-mail que você usou na compra. Enviaremos um link para você ver seus pedidos — sem senha.</p>
+        <p class="area-alert" id="login-aviso" hidden></p>
+        <form id="form-login" novalidate>
+          <div class="co-field"><label for="l-email">E-mail</label><input id="l-email" type="email" autocomplete="email" inputmode="email" required /><span class="co-err"></span></div>
+          <button class="btn btn--navy" type="submit"><span>Receber link</span></button>
+        </form>
+        <div class="area-ok" id="login-ok" hidden>
+          <strong>Pronto!</strong> Se houver compras com esse e-mail, o link chega em instantes. Confira também a caixa de spam.
+        </div>
+      </section>
+
+      <p class="co-loading" id="carregando" hidden>Carregando seus pedidos…</p>
+      <section id="lista" class="pedidos" hidden></section>
+    </div>
+  </main>
+
+  <script src="assets/js/area.js"></script>
+  <script src="assets/js/meus-pedidos.js"></script>
+</body>
+</html>

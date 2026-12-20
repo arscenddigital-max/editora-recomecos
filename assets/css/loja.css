@@ -242,3 +242,5 @@ body.drawer-open { overflow: hidden; }
 .co-parcel { margin: 6px 0 0; text-align: right; font-size: 13.5px; color: var(--ink-soft); }
 .co-parcel strong { color: var(--navy); }
 @media (max-width: 560px) { .installments__list { grid-template-columns: 1fr; } }
+.co-result__more { margin-top: 16px; font-size: 14px; }
+.co-result__more a { color: var(--gold-text); text-decoration: underline; text-underline-offset: 3px; }

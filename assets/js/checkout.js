@@ -345,7 +345,7 @@
     const box = $("#co-result");
     box.hidden = false;
     const num = `<span class="co-order">PEDIDO Nº ${esc(d.numero)}</span>`;
-    const voltar = `<a class="btn btn--gold" href="index.html"><span>Voltar ao site</span></a>`;
+    const voltar = `<a class="btn btn--gold" href="index.html"><span>Voltar ao site</span></a><p class="co-result__more"><a href="meus-pedidos">Acompanhar em Meus pedidos</a></p>`;
 
     if (d.status === "pago") {
       box.innerHTML = `<div class="co-result">${num}<div class="co-result__icon co-result__icon--ok">✔</div>

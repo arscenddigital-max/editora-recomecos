@@ -157,7 +157,7 @@ async function adicionarAoCarrinho(pedido, itens) {
   return String(j.id);
 }
 
-// Consulta o rastreio de vários envios de uma vez: { idDoEnvio: codigoOuNull }
+// Consulta vários envios de uma vez: { idDoEnvio: { codigo, status } }
 async function rastreios(ids) {
   const token = env("MELHOR_ENVIO_TOKEN");
   if (!token || !ids.length) return {};
@@ -177,9 +177,10 @@ async function rastreios(ids) {
   try { j = JSON.parse(txt); } catch {}
   const saida = {};
   for (const id of ids) {
-    const o = j && j[id];
-    const codigo = o && !/cancel/i.test(String(o.status || "")) ? String(o.tracking || "").trim() : "";
-    saida[id] = codigo || null;
+    const o = (j && j[id]) || {};
+    const status = String(o.status || "").toLowerCase();
+    const codigo = !/cancel/.test(status) ? String(o.tracking || "").trim() : "";
+    saida[id] = { codigo: codigo || null, status: status || null };
   }
   return saida;
 }

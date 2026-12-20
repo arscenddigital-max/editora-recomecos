@@ -6,6 +6,8 @@ const { env } = require("./util");
 const { reservarAviso, liberarAviso, atualizarPedido, reservarRastreio } = require("./supabase");
 const { adicionarAoCarrinho } = require("./melhorenvio");
 const { montarItens } = require("./catalogo");
+const { linkCliente, linkEditora } = require("./acesso");
+const { linkRastreio } = require("./andamento");
 
 const AVISO_PADRAO = "editorarecomecos@gmail.com";
 const REMETENTE_PADRAO = "Editora Recomeços <pedidos@editorarecomecos.com>";
@@ -53,6 +55,9 @@ function moldura(titulo, corpo) {
   </table></body></html>`;
 }
 
+const botao = (href, texto, cor = OURO) => `<a href="${href}" style="display:inline-block;background:${cor};color:#fff;text-decoration:none;padding:13px 26px;border-radius:999px;font-weight:bold;">${texto}</a>`;
+const botaoClaro = (href, texto) => `<a href="${href}" style="display:inline-block;border:1px solid ${OURO};color:${NAVY};text-decoration:none;padding:11px 22px;border-radius:999px;font-weight:bold;">${texto}</a>`;
+
 function emailCliente(p) {
   const primeiro = esc(String(p.cliente_nome || "").split(" ")[0]);
   return moldura(`Compra confirmada!`, `
@@ -60,7 +65,9 @@ function emailCliente(p) {
     ${tabelaItens(p)}
     <p style="margin:18px 0 4px;font-weight:bold;">Entrega</p>
     <p style="margin:0 0 16px;color:#5b5446;">${linhaEndereco(p.endereco)}</p>
-    <p style="margin:0 0 16px;">Assim que o livro for postado, enviaremos o código de rastreio. Dúvidas? É só responder este e-mail.</p>`);
+    <p style="margin:0 0 20px;">Assim que o livro for postado, enviaremos o código de rastreio. Você pode acompanhar tudo pela página do seu pedido.</p>
+    <p style="margin:0 0 20px;">${botao(linkCliente(p.cliente_email), "Ver meu pedido")}</p>
+    <p style="margin:0;color:#7a6f5c;font-size:13px;">Dúvidas? É só responder este e-mail.</p>`);
 }
 
 function emailEditora(p) {
@@ -75,6 +82,7 @@ function emailEditora(p) {
     <p style="margin:0 0 12px;color:#5b5446;">${esc(p.cliente_nome)}<br>CPF ${esc(p.cliente_cpf)}<br>${esc(p.cliente_email)}<br><a href="https://wa.me/55${esc(tel)}" style="color:${OURO};">${esc(tel)}</a> (WhatsApp)</p>
     <p style="margin:0 0 4px;font-weight:bold;">Endereço de entrega</p>
     <p style="margin:0 0 16px;color:#5b5446;">${esc(p.cliente_nome)}<br>${linhaEndereco(p.endereco)}</p>
+    <p style="margin:0 0 18px;">${botaoClaro(linkEditora(), "Ver na área da editora")}</p>
     <p style="margin:0;color:#7a6f5c;font-size:13px;">Mercado Pago: pagamento ${esc(p.mp_payment_id)} · pedido ${esc(p.id)}</p>`);
 }
 
@@ -125,7 +133,6 @@ async function seFoiPago(pedido) {
   }
 }
 
-const linkRastreio = codigo => `https://www.melhorrastreio.com.br/rastreio/${encodeURIComponent(codigo)}`;
 
 function emailEnviado(p, codigo) {
   const primeiro = esc(String(p.cliente_nome || "").split(" ")[0]);
@@ -135,25 +142,38 @@ function emailEnviado(p, codigo) {
     <p style="margin:0 0 16px;">Olá, ${primeiro}! Sua compra (${itens}) foi postada pelo <b>${esc(p.frete_servico)}</b>.${prazo}</p>
     <p style="margin:0 0 6px;color:#5b5446;">Código de rastreio</p>
     <p style="margin:0 0 20px;font-size:20px;letter-spacing:1px;font-weight:bold;">${esc(codigo)}</p>
-    <p style="margin:0 0 22px;"><a href="${linkRastreio(codigo)}" style="display:inline-block;background:${OURO};color:#fff;text-decoration:none;padding:13px 26px;border-radius:999px;font-weight:bold;">Acompanhar entrega</a></p>
+    <p style="margin:0 0 22px;">${botao(linkRastreio(codigo), "Acompanhar entrega")}&nbsp; ${botaoClaro(linkCliente(p.cliente_email), "Ver meu pedido")}</p>
     <p style="margin:0 0 6px;font-weight:bold;">Endereço de entrega</p>
     <p style="margin:0 0 16px;color:#5b5446;">${linhaEndereco(p.endereco)}</p>
     <p style="margin:0;">O rastreio pode levar algumas horas para mostrar a primeira movimentação. Dúvidas? É só responder este e-mail.</p>`);
+}
+
+const responderPara = () => env("EMAIL_RESPONDER_PARA") || (env("EMAIL_AVISO") || AVISO_PADRAO).split(",")[0].trim();
+const de = () => env("EMAIL_REMETENTE") || REMETENTE_PADRAO;
+
+// Envia (de novo) os e-mails ao cliente, sem checar se já foram — usado pela área da editora.
+const enviarCompraCliente = p => enviar({ from: de(), to: [p.cliente_email], reply_to: responderPara(), subject: "Compra confirmada · Editora Recomeços", html: emailCliente(p) });
+const enviarRastreioCliente = (p, codigo) => enviar({ from: de(), to: [p.cliente_email], reply_to: responderPara(), subject: "Seu livro está a caminho · Editora Recomeços", html: emailEnviado(p, codigo) });
+
+// E-mail com o link de acesso (Meus pedidos ou área da editora).
+function enviarLinkAcesso(email, link, area) {
+  const titulo = area === "editora" ? "Acesso à área da editora" : "Acesse seus pedidos";
+  const texto = area === "editora"
+    ? "Use o botão abaixo para entrar na área de pedidos da editora. O link vale por 3 dias."
+    : "Use o botão abaixo para ver suas compras, o andamento da entrega e o rastreio. O link vale por 7 dias.";
+  return enviar({
+    from: de(), to: [email], reply_to: responderPara(),
+    subject: `${titulo} · Editora Recomeços`,
+    html: moldura(titulo, `<p style="margin:0 0 22px;">${texto}</p><p style="margin:0 0 22px;">${botao(link, area === "editora" ? "Entrar na área da editora" : "Ver meus pedidos")}</p><p style="margin:0;color:#7a6f5c;font-size:13px;">Se você não pediu este acesso, pode ignorar este e-mail.</p>`)
+  });
 }
 
 // Envia "Seu livro está a caminho" uma única vez por pedido.
 async function avisarEnvio(pedido, codigo) {
   const p = await reservarRastreio(pedido.id, codigo);
   if (!p) return false;
-  const aviso = (env("EMAIL_AVISO") || AVISO_PADRAO).split(",").map(x => x.trim()).filter(Boolean);
   try {
-    await enviar({
-      from: env("EMAIL_REMETENTE") || REMETENTE_PADRAO,
-      to: [p.cliente_email],
-      reply_to: env("EMAIL_RESPONDER_PARA") || aviso[0],
-      subject: "Seu livro está a caminho · Editora Recomeços",
-      html: emailEnviado(p, codigo)
-    });
+    await enviarRastreioCliente(p, codigo);
     return true;
   } catch (err) {
     console.error("[email rastreio]", err.message);
@@ -162,4 +182,4 @@ async function avisarEnvio(pedido, codigo) {
   }
 }
 
-module.exports = { seFoiPago, emailCliente, emailEditora, emailEnviado, avisarEnvio };
+module.exports = { seFoiPago, emailCliente, emailEditora, emailEnviado, avisarEnvio, colocarNoCarrinho, enviarCompraCliente, enviarRastreioCliente, enviarLinkAcesso };
