@@ -81,10 +81,30 @@
 .drawer__note { font-size: 13px; color: var(--ink-soft); margin: 4px 0 16px; }
 .drawer__go { width: 100%; }
 .drawer__keep { display: block; margin: 12px auto 0; font-size: 14px; color: var(--navy); text-decoration: underline; text-underline-offset: 3px; }
+/* ---------- Área do cliente (cabeçalho) ---------- */
+.acct-btn {
+  position: relative; flex: none; width: 46px; height: 46px; border-radius: 50%;
+  display: grid; place-items: center; color: var(--paper);
+  border: 1px solid rgba(233, 203, 139, .35);
+  transition: background .3s, border-color .3s, transform .3s var(--ease);
+}
+.acct-btn:hover { background: rgba(233, 203, 139, .12); border-color: var(--gold-300); transform: translateY(-1px); }
+.acct-btn:focus-visible { outline: 2px solid var(--gold-300); outline-offset: 3px; }
+.acct-btn svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; }
+.acct-btn__tip {
+  position: absolute; top: calc(100% + 10px); left: 50%; transform: translate(-50%, -4px);
+  padding: 6px 12px; border-radius: 8px; background: var(--paper); color: var(--navy);
+  font-size: 12px; font-weight: 600; white-space: nowrap; pointer-events: none;
+  opacity: 0; transition: opacity .2s, transform .2s; box-shadow: 0 8px 24px -10px rgba(11, 31, 69, .45);
+}
+.acct-btn:hover .acct-btn__tip, .acct-btn:focus-visible .acct-btn__tip { opacity: 1; transform: translate(-50%, 0); }
+.co-header .acct-btn { display: none; }
+
 body.drawer-open { overflow: hidden; }
 
 @media (max-width: 560px) {
-  .cart-btn { width: 42px; height: 42px; }
+  .cart-btn, .acct-btn { width: 42px; height: 42px; }
+  .acct-btn__tip { display: none; }
   .header__inner { gap: 12px; }
 }
 
@@ -244,3 +264,16 @@ body.drawer-open { overflow: hidden; }
 @media (max-width: 560px) { .installments__list { grid-template-columns: 1fr; } }
 .co-result__more { margin-top: 16px; font-size: 14px; }
 .co-result__more a { color: var(--gold-text); text-decoration: underline; text-underline-offset: 3px; }
+
+/* Cabeçalho com Área do cliente + carrinho: mantém tudo numa linha */
+.nav__link, .header__cta { white-space: nowrap; }
+@media (max-width: 1480px) and (min-width: 1081px) {
+  .header__inner { gap: 18px; }
+  .nav { padding-right: 18px; }
+  .nav__list { gap: 22px; }
+}
+@media (max-width: 1280px) and (min-width: 1081px) {
+  .header__cta span { display: none; }
+  .header__cta { padding-left: 14px; padding-right: 14px; }
+  .nav__list { gap: 18px; }
+}
