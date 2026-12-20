@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pedidos — Área da editora</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="theme-color" content="#0B1F45" />
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="assets/css/fonts.css" />
+  <link rel="stylesheet" href="assets/css/style.css" />
+  <link rel="stylesheet" href="assets/css/loja.css" />
+  <link rel="stylesheet" href="assets/css/area.css" />
+</head>
+<body class="co-page" data-sem-gaveta>
+  <header class="co-header">
+    <div class="container header__inner">
+      <a href="index.html" class="brand" aria-label="Editora Recomeços — voltar ao site">
+        <img class="brand__logo" src="assets/img/logo-recomecos-clara.webp" alt="Editora Recomeços" width="447" height="150" />
+      </a>
+      <span class="co-secure">Área da editora</span>
+    </div>
+  </header>
+
+  <main class="co-main">
+    <div class="container area area--editora">
+      <div class="area__top">
+        <div>
+          <h1 class="co-title">Pedidos</h1>
+          <p class="co-sub">Vendas do site, envio pelo Melhor Envio e rastreio.</p>
+        </div>
+        <div class="area__acoes">
+          <button class="area__sair" id="atualizar" hidden>Atualizar</button>
+          <button class="area__sair" id="sair" hidden>Sair</button>
+        </div>
+      </div>
+
+      <section class="co-step area-login" id="login" hidden>
+        <h2 class="area-login__title">Entrar</h2>
+        <p class="area-login__text">Enviaremos um link de acesso para o e-mail da editora.</p>
+        <p class="area-alert" id="login-aviso" hidden></p>
+        <form id="form-login" novalidate>
+          <div class="co-field"><label for="l-email">E-mail da editora</label><input id="l-email" type="email" autocomplete="email" inputmode="email" required /><span class="co-err"></span></div>
+          <button class="btn btn--navy" type="submit"><span>Receber link</span></button>
+        </form>
+        <div class="area-ok" id="login-ok" hidden><strong>Pronto!</strong> Se for o e-mail da editora, o link chega em instantes.</div>
+      </section>
+
+      <p class="co-loading" id="carregando" hidden>Carregando pedidos…</p>
+      <div id="painel" hidden>
+        <div class="filtros" id="filtros" role="tablist"></div>
+        <div class="busca"><input id="busca" type="search" placeholder="Buscar por nome, e-mail, CPF ou nº do pedido" /></div>
+        <section id="lista" class="adm-lista"></section>
+      </div>
+    </div>
+  </main>
+
+  <div class="toast" id="toast" role="status" hidden></div>
+  <script src="assets/js/area.js"></script>
+  <script src="assets/js/editora.js"></script>
+</body>
+</html>

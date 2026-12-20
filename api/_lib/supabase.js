@@ -79,11 +79,22 @@ async function liberarAviso(id) {
   });
 }
 
-// Pedidos pagos que estão no Melhor Envio e ainda não receberam o e-mail de rastreio.
-async function pedidosSemRastreio(limite = 50) {
-  const desde = new Date(Date.now() - 60 * 864e5).toISOString();
-  const q = `status=eq.pago&me_carrinho_id=not.is.null&rastreio_email_em=is.null&criado_em=gte.${desde}&order=criado_em.asc&limit=${limite}&select=*`;
+// Pedidos pagos que estão no Melhor Envio e ainda não foram entregues.
+async function pedidosEmAndamento(limite = 100) {
+  const desde = new Date(Date.now() - 90 * 864e5).toISOString();
+  const q = `status=eq.pago&me_carrinho_id=not.is.null&entregue_em=is.null&criado_em=gte.${desde}&order=criado_em.asc&limit=${limite}&select=*`;
   return (await pedir(`${base()}?${q}`, { headers: cabecalhos() })) || [];
+}
+
+// Pedidos de um cliente (pelo e-mail), mais recentes primeiro.
+async function pedidosDoCliente(email) {
+  const q = `cliente_email=eq.${encodeURIComponent(String(email).toLowerCase())}&status=in.(pago,aguardando_pagamento,estornado,cancelado)&order=criado_em.desc&limit=50&select=*`;
+  return (await pedir(`${base()}?${q}`, { headers: cabecalhos() })) || [];
+}
+
+// Todos os pedidos (área da editora), mais recentes primeiro.
+async function todosPedidos(limite = 300) {
+  return (await pedir(`${base()}?order=criado_em.desc&limit=${limite}&select=*`, { headers: cabecalhos() })) || [];
 }
 
 // Marca o e-mail de rastreio como enviado, só se ainda não estiver marcado.
@@ -96,4 +107,4 @@ async function reservarRastreio(id, codigo) {
   return linhas[0] || null;
 }
 
-module.exports = { criarPedido, atualizarPedido, buscarPedido, reservarAviso, liberarAviso, pedidosSemRastreio, reservarRastreio };
+module.exports = { criarPedido, atualizarPedido, buscarPedido, reservarAviso, liberarAviso, pedidosEmAndamento, pedidosDoCliente, todosPedidos, reservarRastreio };
