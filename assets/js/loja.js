@@ -63,6 +63,7 @@
 
   /* ---------- botão do carrinho no cabeçalho ---------- */
   const ICONE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 7h12l-1 13H7L6 7z"/><path d="M9 7V6a3 3 0 0 1 6 0v1"/></svg>';
+  const ICONE_CONTA = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20c1.2-3.6 4.1-5.5 7.5-5.5s6.3 1.9 7.5 5.5"/></svg>';
   function montarBotao() {
     const alvo = $(".header__inner");
     if (!alvo || $(".cart-btn", alvo)) return;
@@ -74,6 +75,15 @@
     const burger = $(".burger", alvo);
     alvo.insertBefore(btn, burger || null);
     btn.addEventListener("click", abrirGaveta);
+    // Área do cliente (Meus pedidos), ao lado do carrinho
+    if (!$(".acct-btn", alvo)) {
+      const conta = document.createElement("a");
+      conta.className = "acct-btn";
+      conta.href = "meus-pedidos";
+      conta.setAttribute("aria-label", "Área do cliente: meus pedidos");
+      conta.innerHTML = `${ICONE_CONTA}<span class="acct-btn__tip">Área do cliente</span>`;
+      alvo.insertBefore(conta, btn);
+    }
   }
   function atualizarBotao() {
     const n = api.quantidade();
