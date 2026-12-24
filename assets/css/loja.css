@@ -323,3 +323,24 @@ body.drawer-open { overflow: hidden; }
 /* Rodapé: linha divisória com a mesma largura do conteúdo */
 .footer__bottom { border-top: 0; position: relative; align-items: center; }
 .footer__bottom::before { content: ""; position: absolute; top: 0; left: var(--gutter); right: var(--gutter); height: 1px; background: var(--line); }
+
+/* =========================================================
+   Botão "Adicionar ao carrinho" — layout refinado
+   Ícone e texto centralizados juntos, sempre em uma linha.
+   No celular o texto vira só "Adicionar" (o ícone de sacola
+   com "+" já indica o carrinho).
+   ========================================================= */
+.book__add {
+  display: flex; align-items: center; justify-content: center; gap: 9px;
+  height: 46px; padding: 0 18px; white-space: nowrap;
+  font-size: 14px; font-weight: 600; letter-spacing: .02em; line-height: 1;
+  box-shadow: 0 10px 22px -14px rgba(11, 31, 69, .7);
+}
+.book__add svg { flex-shrink: 0; width: 19px; height: 19px; stroke-width: 1.7; }
+.book__add > span { overflow: hidden; text-overflow: ellipsis; }
+.book__add.book__add--ghost { box-shadow: inset 0 0 0 1.5px var(--navy); }
+@media (max-width: 560px) {
+  .book__add { height: 42px; padding: 0 12px; gap: 7px; font-size: 13.5px; letter-spacing: .01em; }
+  .book__add svg { width: 17px; height: 17px; }
+  .book__add-more { display: none; }
+}

@@ -38,7 +38,7 @@
           <div class="book__foot">
             <div class="book__row">${priceHTML(b)}<button class="link-arrow" data-open-book="${esc(id)}">Resumo <i>→</i></button></div>
             ${window.Carrinho?.vendavel(b)
-              ? `<button class="book__add" data-add-cart="${esc(id)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 7h12l-1 13H7L6 7z"/><path d="M9 7V6a3 3 0 0 1 6 0v1"/></svg><span>Adicionar ao carrinho</span></button>`
+              ? `<button class="book__add" data-add-cart="${esc(id)}" aria-label="Adicionar ${esc(b.titulo)} ao carrinho"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1.1 11.6a1.5 1.5 0 0 1-1.5 1.4H7.6a1.5 1.5 0 0 1-1.5-1.4z"/><path d="M9 8V7a3 3 0 0 1 6 0v1"/><path d="M12 11.5v6M9 14.5h6"/></svg><span class="book__add-text">Adicionar<span class="book__add-more"> ao carrinho</span></span></button>`
               : `<button class="book__add book__add--ghost" data-open-book="${esc(id)}"><span>${esc(b.cta || "Saiba mais")}</span></button>`}
           </div>
         </div>
