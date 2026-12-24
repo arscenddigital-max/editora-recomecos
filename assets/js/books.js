@@ -74,7 +74,7 @@ window.LIVROS = {
     kicker: "Nova capa · Testemunho",
     titulo: "Drogas, Será que Preciso Disso?",
     autor: "Irmão Ricardo Lavra",
-    precoTexto: "Consulte",
+    preco: "10,00",
     cta: "Quero este livro",
     imagem: "assets/img/livro-drogas-sera-que-preciso-disso.webp",
     imagemOriginal: "assets/img/livro-drogas-sera-que-preciso-disso-capa-original.webp",
@@ -114,7 +114,7 @@ window.LIVROS = {
     kicker: "Livreto de orações",
     titulo: "Orações pela Sobriedade",
     autor: "Irmão Ricardo Lavra & Marcelo Morais",
-    precoTexto: "Consulte",
+    preco: "15,00",
     cta: "Quero este livreto",
     imagem: "assets/img/livro-oracoes-pela-sobriedade.webp",
     resumo: [
