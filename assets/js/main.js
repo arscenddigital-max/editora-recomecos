@@ -35,8 +35,12 @@
           <p class="book__kicker">${esc(b.kicker)}</p>
           <h3>${esc(b.titulo)}</h3>
           <p class="book__author">${esc(b.autor)}</p>
-          <div class="book__row">${priceHTML(b)}<button class="link-arrow" data-open-book="${esc(id)}">Resumo <i>→</i></button></div>
-          ${window.Carrinho?.vendavel(b) ? `<button class="book__add" data-add-cart="${esc(id)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 7h12l-1 13H7L6 7z"/><path d="M9 7V6a3 3 0 0 1 6 0v1"/></svg><span>Adicionar ao carrinho</span></button>` : ""}
+          <div class="book__foot">
+            <div class="book__row">${priceHTML(b)}<button class="link-arrow" data-open-book="${esc(id)}">Resumo <i>→</i></button></div>
+            ${window.Carrinho?.vendavel(b)
+              ? `<button class="book__add" data-add-cart="${esc(id)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 7h12l-1 13H7L6 7z"/><path d="M9 7V6a3 3 0 0 1 6 0v1"/></svg><span>Adicionar ao carrinho</span></button>`
+              : `<button class="book__add book__add--ghost" data-open-book="${esc(id)}"><span>${esc(b.cta || "Saiba mais")}</span></button>`}
+          </div>
         </div>
       </article>`).join("");
   }
